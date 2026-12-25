@@ -1,0 +1,17 @@
+{
+  "name": "KIYO EARTH",
+  "short_name": "KIYO EARTH",
+  "description": "地球の目立つ地震と自然災害・人工衛星、その真下と真上を見る観測計器",
+  "lang": "ja",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#05080f",
+  "theme_color": "#05080f",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
