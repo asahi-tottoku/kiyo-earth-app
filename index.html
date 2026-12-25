@@ -937,6 +937,8 @@ if (typeof module !== 'undefined') module.exports = Core;
     if (!r.ok) throw new Error(String(r.status));
     return r.json();
   };
+  // 気象庁は、つないだ直後に切られることがある。つながらなかったときだけ、2秒おいて1度だけやり直す
+  const getJma = (url) => getJson(url).catch(async (e) => { if (!(e instanceof TypeError)) throw e; await new Promise((r) => setTimeout(r, 2000)); return getJson(url); });
   // 数は、いま見ている時刻に出しているもの
   function layerText() {
     const say = (id, n, when, bad, unit, extra) => { $(id).textContent = when ? `${n}${unit}　${bad ? `${fmt(when)} の控え` : extra}` : bad ? '取得できません' : '取得しています'; };
@@ -1044,8 +1046,8 @@ if (typeof module !== 'undefined') module.exports = Core;
   // ---------- 震度・警戒・火山・打ち上げの取得 ----------
   // every: 取り直す間隔　retry: 失敗しても空ける間隔　layer: 消しているときは取りに行かない
   const MIN = 60000, FEEDS = {
-    shindo: { url: 'https://www.jma.go.jp/bosai/quake/data/list.json', parse: C.parseShindo, ok: C.shindoOk, every: 5 * MIN, retry: 3 * MIN, layer: 'shindo' },
-    typhoon: { get: async () => { const at = 'https://www.jma.go.jp/bosai/typhoon/data/'; return Promise.all(C.tcIds(await getJson(`${at}targetTc.json`)).map(async (id) => C.parseTyphoon(id, ...await Promise.all(['forecast', 'specifications'].map((n) => getJson(`${at}${id}/${n}.json`)))))); }, ok: C.typhoonOk, every: 10 * MIN, retry: 5 * MIN, layer: 'typhoon' },
+    shindo: { get: async () => C.parseShindo(await getJma('https://www.jma.go.jp/bosai/quake/data/list.json')), ok: C.shindoOk, every: 5 * MIN, retry: 3 * MIN, layer: 'shindo' },
+    typhoon: { get: async () => { const at = 'https://www.jma.go.jp/bosai/typhoon/data/'; return Promise.all(C.tcIds(await getJma(`${at}targetTc.json`)).map(async (id) => C.parseTyphoon(id, ...await Promise.all(['forecast', 'specifications'].map((n) => getJma(`${at}${id}/${n}.json`)))))); }, ok: C.typhoonOk, every: 10 * MIN, retry: 5 * MIN, layer: 'typhoon' },
     gdacs: { url: 'https://www.gdacs.org/gdacsapi/api/events/geteventlist/EVENTS4APP', parse: C.parseAlerts, ok: C.alertOk, every: 30 * MIN, retry: 10 * MIN, layer: 'gdacs' },
     watch: { url: 'https://volcanoes.usgs.gov/hans-public/api/volcano/getElevatedVolcanoes', parse: C.parseWatch, ok: C.watchOk, every: 30 * MIN, retry: 10 * MIN, layer: 'volcano' },
     launch: { url: 'https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=40&mode=normal', parse: C.parseLaunches, ok: C.launchOk, every: 180 * MIN, retry: 60 * MIN, layer: 'launch' }, // 配る側の決まりは1時間に15回まで
