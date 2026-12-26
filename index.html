@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; connect-src https://api.ioda.inetintel.cc.gatech.edu https://earthquake.usgs.gov https://celestrak.org https://eonet.gsfc.nasa.gov https://services.swpc.noaa.gov https://gibs.earthdata.nasa.gov https://www.jma.go.jp https://www.gdacs.org https://volcanoes.usgs.gov https://ll.thespacedevs.com https://api.open-meteo.com https://marine-api.open-meteo.com https://air-quality-api.open-meteo.com https://www.ioc-sealevelmonitoring.org">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; img-src data: 'self' blob: https://www.nps.gov; frame-src https://www.youtube-nocookie.com; connect-src https://api.ioda.inetintel.cc.gatech.edu https://earthquake.usgs.gov https://celestrak.org https://eonet.gsfc.nasa.gov https://services.swpc.noaa.gov https://gibs.earthdata.nasa.gov https://www.jma.go.jp https://www.gdacs.org https://volcanoes.usgs.gov https://ll.thespacedevs.com https://api.open-meteo.com https://marine-api.open-meteo.com https://air-quality-api.open-meteo.com https://www.ioc-sealevelmonitoring.org https://www.data.jma.go.jp https://www.eso.org">
 <meta name="referrer" content="no-referrer">
 <title>KIYO EARTH</title>
 <meta name="description" content="地球の目立つ地震と自然災害・人工衛星、その真下と真上を見る観測計器">
@@ -60,6 +60,9 @@ button:hover{border-color:var(--dim)}
 #idx b{font:600 30px/1 var(--num);color:var(--ink);padding:0 6px;border:1px dashed var(--dim)}#idx.hot b{color:var(--alert);border-color:var(--alert)}
 #section{flex:1 0 0;min-height:320px;width:100%}
 #detail{padding:8px 16px 12px;border-top:1px solid var(--line);color:var(--dim);min-height:76px}#detail b{color:var(--ink)}#detail .tide{display:block;width:100%;height:72px;margin:6px 0 4px}a{color:var(--on)}
+#cam{padding:0 16px 10px;scroll-margin-bottom:56px}#cam[hidden]{display:none}#cam-say{font-size:12px;line-height:1.5;min-height:3em;margin-bottom:6px;color:var(--dim)}#cam-say.live{color:#a5f0fb}#cam-say.live::before{content:"●";color:var(--alert);margin-right:5px}#cam-say.bad{color:#fbbf24}
+#cam-view{background:#000;border:1px solid var(--line)}#cam-view:empty{display:none}#cam-view.photo{display:block;position:relative;width:100%;aspect-ratio:16/9;max-height:65vh}#cam-view.photo img{position:absolute;inset:0;height:100%;object-fit:contain}#cam-view iframe{display:block;width:100%;aspect-ratio:16/9;min-height:200px;max-height:max(200px,65vh);border:0}#cam-view img{display:block;width:100%;height:auto}#cam-view button,#cam-view p{display:grid;place-items:center;width:100%;min-height:200px;padding:16px;border:0;text-align:center}
+#cam-pick{margin-top:6px}#cam-pick:empty{display:none}
 footer{grid-area:f;border-top:1px solid var(--line);padding:10px 18px 8px;display:flex;flex-direction:column;gap:6px}
 .ctl{display:flex;align-items:center;gap:10px}#clock{margin-left:auto;font-size:17px;white-space:nowrap}
 #space{color:var(--dim);margin-left:14px;min-width:0}#space b{color:var(--alert);font-weight:600}
@@ -165,6 +168,11 @@ body.deep #left,body.deep #right,body.deep .ctl,body.deep #line,body.deep #pic,b
       <label><input type="checkbox" data-layer="net" checked> <i class="m" style="color:#f0abfc">⊘</i>ネット障害 <small id="n-net"></small></label>
       <p class="hint">国全体でつながりが2割より大きく減ったものだけ</p>
     </details>
+    <details data-genre="live">
+      <summary>いまの映像 <span></span></summary>
+      <label><input type="checkbox" data-layer="cam" checked> <i class="m" style="color:#fff">◉</i>ライブカメラ <small id="n-cam"></small></label>
+      <p class="hint">印を押すと、右の欄（スマホでは下）に出ます</p>
+    </details>
     <details data-genre="map">
       <summary>地図 <span></span></summary>
       <label><input type="checkbox" data-layer="night" checked> 昼と夜 <small>計算</small></label>
@@ -193,6 +201,8 @@ body.deep #left,body.deep #right,body.deep .ctl,body.deep #line,body.deep #pic,b
       <p class="hint">国際的な警戒: GDACS。打ち上げ: The Space Devs, Launch Library 2</p>
       <p class="hint">天気・波・空気: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a>）。空気（PM2.5）の元: CAMS ENSEMBLE（Copernicus Atmosphere Monitoring Service）。波・海面の温度の元: E.U. Copernicus Marine Service Information、Météo-France、ECMWF、NOAA、DWD ほか各国の気象機関のモデル</p>
       <p class="hint">潮位: Flanders Marine Institute (VLIZ); Intergovernmental Oceanographic Commission (IOC) (2026), <a href="https://www.ioc-sealevelmonitoring.org/" target="_blank" rel="noopener">Sea level station monitoring facility</a>（<a href="https://doi.org/10.14284/482" target="_blank" rel="noopener">DOI: 10.14284/482</a>）。品質の確認をしていない、届いたままの値を加工して使用</p>
+      <p class="hint">ライブカメラ: NASA と米国地質調査所（USGS）の YouTube の配信、気象庁ホームページの監視カメラ画像、<a href="https://www.eso.org/public/outreach/webcams/" target="_blank" rel="noopener">ESO</a>（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a>）、米国立公園局（NPS）。写真はカメラを選ぶと配信元から直接読みます（米国立公園局には、クッキーが送られることがあります）。それぞれの機関が、このアプリを勧めているわけではありません</p>
+      <p class="hint">「映像を読み込む」を押すと、YouTube につながり、Google に接続の情報が送られます（<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube 利用規約</a>・<a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener">Google プライバシーポリシー</a>）</p>
       <p class="hint">人工衛星: CelesTrak。オーロラ・太陽風・Kp・X 線: NOAA Space Weather Prediction Center</p>
       <p class="hint">ネット障害: IODA, Georgia Institute of Technology</p>
       <p class="hint">大陸の動き: Merdith et al.（2021）、GPlates Web Service（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a>。加工して使用）</p>
@@ -220,6 +230,11 @@ body.deep #left,body.deep #right,body.deep .ctl,body.deep #line,body.deep #pic,b
     <p id="sec-pos">地球の上をクリックすると、その真下を見られます</p>
     <div id="idx"><b id="idx-n">－</b><span>異常の目安 0〜100<br><small id="idx-why">地震だけで計算</small></span></div>
   </div>
+  <section id="cam" aria-label="ライブカメラ" hidden>
+    <p id="cam-say" role="status"></p>
+    <div id="cam-view"></div>
+    <div id="cam-pick" class="seg" role="group" aria-label="カメラを選ぶ"></div>
+  </section>
   <canvas id="section" aria-label="選んだ地点の断面図"></canvas>
   <p id="air-by">空と地表の天気: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></p>
   <p id="detail"></p>
@@ -938,7 +953,44 @@ const Core = (() => {
     return a && b && angle(a.lon, a.lat, b.lon, b.lat) > 0.01 ? (bearing(a.lon, a.lat, b.lon, b.lat) + 360) % 360 : null;
   }
 
+  // ---------- ライブカメラ ----------
+  // from: yt = YouTube の配信（feeds は [名前, 動画の番号, 配信元の決まった番地]）、jma = 名前に時刻の入る画像、img = 更新時刻を読める画像、raw = 更新時刻を読めない画像。
+  // late は「止まっているかもしれない」とみなす古さ（分）、every は取り直す間（分）
+  const CAMS = [
+    { id: 'iss', sat: 25544, name: 'ISS から見た地球', by: 'NASA', from: 'yt', feeds: [['', '-7rurBIgjgw', '']], page: 'https://www.youtube.com/@NASA/streams', see: '宇宙ステーションの外や中のカメラ。電波が届かない間は、別の映像や静止画に変わる。夜の側では、ほとんど真っ暗になる' },
+    { id: 'kilauea', lon: -155.28, lat: 19.41, zone: 'Pacific/Honolulu', name: 'キラウエア火山', where: '米国ハワイ島', by: '米国地質調査所（USGS）', from: 'yt', feeds: [['西', 'HggWKlZv9yk', 'https://url.usgs.gov/v1cam'], ['東', 'JH8npQ8FhjA', 'https://url.usgs.gov/v2cam'], ['南', 'gXKuUyKt8mc', 'https://url.usgs.gov/v3cam']], page: 'https://www.usgs.gov/volcanoes/kilauea/webcams', see: '山頂のハレマウマウ火口。噴火している間は、夜に溶岩が赤く光る' },
+    { id: 'sakurajima', lon: 130.657, lat: 31.585, zone: 'Asia/Tokyo', name: '桜島', where: '鹿児島県　牛根から', by: '気象庁', from: 'jma', src: '506_8200C990', every: 2, late: 20, page: 'https://www.data.jma.go.jp/vois/data/obs/volcam/volcam.php?VC=50601', see: '噴煙がよく上がる火山。火口は山の上のほう' },
+    { id: 'aso', lon: 131.104, lat: 32.884, zone: 'Asia/Tokyo', name: '阿蘇山', where: '熊本県　草千里から', by: '気象庁', from: 'jma', src: '503_8200C418', every: 2, late: 20, page: 'https://www.data.jma.go.jp/vois/data/obs/volcam/volcam.php?VC=50301', see: '中岳の火口から上がる白い湯気' },
+    { id: 'asama', lon: 138.523, lat: 36.406, zone: 'Asia/Tokyo', name: '浅間山', where: '群馬県と長野県の境　鬼押から', by: '気象庁', from: 'jma', src: '306_820078B4', every: 2, late: 20, page: 'https://www.data.jma.go.jp/vois/data/obs/volcam/volcam.php?VC=30601', see: '山の形と、頂上の火口の噴気。冬は雪をかぶる' },
+    { id: 'fuji', lon: 138.727, lat: 35.361, zone: 'Asia/Tokyo', name: '富士山', where: '静岡県　萩原から', by: '気象庁', from: 'jma', src: '314_82008084', every: 2, late: 20, page: 'https://www.data.jma.go.jp/vois/data/obs/volcam/volcam.php?VC=31401', see: '雪の積もりぐあいと、頂上にかかる雲' },
+    { id: 'paranal', lon: -70.404, lat: -24.627, zone: 'America/Santiago', name: 'パラナル天文台', where: 'チリ　アタカマ砂漠', by: 'ESO', from: 'img', src: 'https://www.eso.org/public/archives/static/pano/latest/pano_PV_960x.jpg', every: 10, late: 180, page: 'https://www.eso.org/public/outreach/webcams/', see: '大型望遠鏡 VLT の4つのドーム。晴れた夜は星空' },
+    { id: 'yellowstone', lon: -110.434, lat: 44.798, zone: 'America/Denver', name: 'イエローストーン', where: '米国　ウォッシュバーン山から', by: '米国立公園局（NPS）', from: 'raw', src: 'https://www.nps.gov/webcams-yell/washburn_ne.jpg', every: 10, page: 'https://www.nps.gov/yell/learn/photosmultimedia/webcams.htm', see: '山火事の見張り台からの、広い山なみ' },
+  ];
+  // 気象庁の画像の名前（日本時間・2分おき）を、新しい方から。届くまで数分かかる
+  function camNames(now, n = 11) {
+    const two = (v) => String(v).padStart(2, '0'), step = 2 * 60000;
+    return Array.from({ length: n }, (_, i) => { const t = Math.floor(now / step - i) * step, d = new Date(t + 9 * HOUR); return [t, `${d.getUTCFullYear()}${two(d.getUTCMonth() + 1)}${two(d.getUTCDate())}${two(d.getUTCHours())}${two(d.getUTCMinutes())}00`]; });
+  }
+  // 無い時刻を頼んでも、古い代わりの画像が「成功」で届く。名前の時刻のすぐあとに置かれた画像だけを使う
+  const camReal = (t, put) => Number.isFinite(put) && put >= t - 60000 && put < t + HOUR;
+  const agoText = (ms) => { const m = Math.max(0, Math.floor(ms / 60000)); return m < 1 ? '1分以内' : m < 120 ? `${m}分前` : m < 2880 ? `${Math.floor(m / 60)}時間前` : `${Math.floor(m / 1440)}日前`; };
+  // 映像の状態。live は「ライブ」と言ってよいときだけ true。分からないときは、そう書く
+  function camState(cam, s, now) {
+    if (s.step === 'idle') return { live: false, text: '押すと YouTube の配信を読み込みます' };
+    if (s.step === 'file') return { live: false, text: 'この開き方では、ここに映像を出せません。公開ページなら、ここで見られます' };
+    if (s.step === 'wait') return { live: false, text: '読み込んでいます' };
+    if (s.step === 'bad') return { live: false, bad: true, text: cam.from === 'yt' ? '再生できません。配信が終わったか、番地が変わった可能性があります' : cam.from === 'jma' ? 'いまの画像を取得できません。カメラが止まっている可能性があります' : '画像を取得できません' };
+    if (cam.from === 'yt') return s.live === true ? s.play === 1 || s.play === 3 ? { live: true, text: 'ライブ配信（数十秒ほど遅れて届く）' } : { live: false, text: s.play === 0 ? '配信が終わりました' : s.play === 2 ? 'ライブ配信を止めています。再生すると、止めた所から続くことがあります' : 'ライブ配信ですが、まだ始まっていません。映像の中の再生ボタンを押してください' }
+      : s.live === false ? { live: false, bad: true, text: '録画です。ライブではありません' } : { live: false, bad: true, text: 'ライブかどうか、状態を確かめられません' };
+    if (cam.from === 'raw') return { live: false, bad: true, text: '静止画。撮った時刻は確かめられません（画像の左上に、現地の時刻）' };
+    if (!Number.isFinite(s.time)) return { live: false, bad: true, text: '静止画。撮った時刻を確かめられません' };
+    const old = now - s.time > cam.late * 60000;
+    return { live: false, bad: old, time: s.time, text: old ? `更新が止まっている可能性　${agoText(now - s.time)}の静止画` : `静止画　${agoText(now - s.time)}` };
+  }
+  const dayPart = (alt) => (alt > -0.8 ? '昼' : alt > -6 ? '薄明' : '夜');
+
   return {
+    CAMS, camNames, camReal, camState, dayPart,
     NEAR, camera, camSee, camHit, dip, VIEWS, heading, mix,
     parseTide, tideSensor, tideAt, TIDE_SPAN, TC_KIND, tcIds, typhoonOk, parseTyphoon, typhoonAt, LENSES, NEUTRAL, litLayers,
     NET_SOURCE, netOk, parseNet, netAt, satInfo, PASS_EL, nextPass, encodeView, decodeView, deepYears, deepAt, yearsText, seaAt, plateTurn, openRing, inOpen, townAt, along,
@@ -1091,7 +1143,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
   GRID.forEach((g, i) => { GRID[i] = g.map(([a, b]) => C.vec(a, b)); });
 
   const S = {
-    lon: 138, lat: 28, zoom: 1, flat: 0, flatTo: 0, mode: 'normal', layers: { quakes: true, waves: true, night: true, cities: true, grid: true, sats: true, events: true, plates: true, nemo: true, aurora: true, shindo: true, volcano: true, big: false, launch: true, sky: true, fireball: false, gdacs: true, borders: false, net: true, shore: false, typhoon: true, tide: false }, lens: null, pic: null, flare: null,
+    lon: 138, lat: 28, zoom: 1, flat: 0, flatTo: 0, mode: 'normal', layers: { quakes: true, waves: true, night: true, cities: true, grid: true, sats: true, events: true, plates: true, nemo: true, aurora: true, shindo: true, volcano: true, big: false, launch: true, sky: true, fireball: false, gdacs: true, borders: false, net: true, shore: false, typhoon: true, tide: false, cam: true }, lens: null, pic: null, flare: null,
     aurora: null, auroraBusy: true, kp: [], wind: null, bz: null, spaceBusy: true,
     sats: [], satsAt: 0, satsBad: false, events: [], eventsAt: 0, eventsBad: false, item: null,
     quakes: [], fetched: 0, failed: false, live: true, playing: false, speed: 3600, cursor: Date.now(), pick: null, quake: null, hover: null,
@@ -1170,6 +1222,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
     $('n-net').textContent = feedSay('net', `${some('net', 'か国')}　IODA`);
     $('n-launch').textContent = feedSay('launch', `${some('launch', 'か所')}　14日先まで`);
     $('n-tide').textContent = `${TIDE.length}か所　押すと実測`;
+    $('n-cam').textContent = `${POINTS.cam.list().length}か所　押すと読む`;
     const watch = got.watch.list.filter((w) => w.time <= S.cursor).length;
     $('n-volcano').textContent = !S.layers.volcano ? `${VOLCANO.length}か所` : `${VOLCANO.length}か所　米国の警戒 ${got.watch.when ? feedSay('watch', `${watch}件`) : feedSay('watch', '')}`;
     $('flare').textContent = S.flare && S.live && Date.now() - S.flare.time < C.HOUR ? `太陽の X 線　いま ${S.flare.now}${S.flare.max ? `　直近のフレア ${S.flare.max}（${fmt(S.flare.maxTime)}）` : ''}　C・M・X の順に強い` : S.live ? `太陽の X 線　${S.spaceBusy ? '取得しています' : '取得できません'}` : '太陽の X 線は、いまの値だけ出します';
@@ -1959,6 +2012,9 @@ if (typeof module !== 'undefined') module.exports = Skin;
     tide: { small: true, list: () => TIDE,
       draw(c, o, x, y) { const k = Math.min(1.6, Math.sqrt(zoomed())) * (W < 500 ? 0.8 : 1); c.fillStyle = '#5eead4'; c.globalAlpha *= 0.85; c.fillRect(x - 1.1 * k, y - 3.2 * k, 2.2 * k, 6.4 * k); },
       name: (o) => `潮位　${o.name}`, lines: tideLines, link: (o) => [`https://www.ioc-sealevelmonitoring.org/station.php?code=${o.id}`, 'IOC のこの験潮所のページ'] },
+    cam: { small: true, shift: 11, list: camList, // 火山や衛星の印と重ならないよう、右上にずらす
+      draw(c, o, x, y) { const on = S.item && S.item.o === o; c.strokeStyle = '#05080f'; c.fillStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.stroke(); c.fill(); c.strokeStyle = on ? ALERT : '#fff'; c.lineWidth = 1.2; c.globalAlpha *= on ? 1 : 0.75; c.beginPath(); c.arc(x, y, 6, 0, 7); c.stroke(); },
+      name: (o) => `${o.from === 'yt' ? 'ライブカメラ' : 'カメラの写真'}　${o.name}`, lines: camLines, link: (o) => { const f = o.from === 'yt' && o.feeds[CAM.feed]; return f && f[2] && CAM.o === o ? [f[2], `${o.by} の配信を YouTube で開く`] : [o.page, `${o.by} のページ`]; } },
     gdacs: { list: () => got.gdacs.list.filter((o) => C.alertAt(o, S.cursor)),
       draw(c, o, x, y) { c.strokeStyle = LEVEL_COLOR[o.level]; c.lineWidth = 1.8; hex(c, x, y, o.level === 'Green' ? 7 : 10); c.stroke(); },
       name: (o) => `${C.ALERT_KIND[o.kind]}　警戒度 ${C.LEVEL[o.level]}　${o.name}`, lines: (o) => [`${fmt(o.from)} から　${o.size}`, 'GDACS（国連と欧州委員会）が、人への影響を見積もった警戒度。印は最後に届いた位置'], link: (o) => o.url && [o.url, 'GDACS の詳しいページ'] },
@@ -1993,6 +2049,98 @@ if (typeof module !== 'undefined') module.exports = Skin;
       name: (o) => (o.id === 'sun' ? '太陽が真上に来る地点' : `月が真上に来る地点　月齢 ${o.age.toFixed(1)}`),
       lines: (o) => (o.id === 'sun' ? ['日時からの計算です。'] : [`光っている割合 ${Math.round(o.lit * 100)}%　月齢 ${o.age.toFixed(1)}`, '日時からの計算です（位置の誤差はおよそ0.3度）。']) },
   };
+  // ---------- ライブカメラ ----------
+  // 選んだカメラだけを読む。YouTube は、さらに「読み込む」を押したときだけつなぐ
+  const CAM = { o: null, feed: 0, step: 'idle', live: null, play: null, time: null, when: 0, busy: 0, el: null, url: '' };
+  function camList() {
+    return C.CAMS.filter((o) => {
+      if (!o.sat) return true;
+      const s = S.sats.find((k) => k.id === o.sat), p = s && C.satAt(s, S.cursor);
+      if (p) Object.assign(o, { lon: p.lon, lat: p.lat });
+      return !!p;
+    });
+  }
+  function camLines(o) {
+    const now = Date.now(), alt = C.sunAltitude(C.sun(now), o.lon, o.lat), out = [];
+    if (o.zone) out.push(o.where, `現地はいま ${new Intl.DateTimeFormat('ja-JP', { timeZone: o.zone, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(now)}　${C.dayPart(alt)}（太陽の高さからの計算）`);
+    else if (S.live) out.push(`ISS の真下は、いま${C.dayPart(alt)}`);
+    out.push(`見どころ　${o.see}`);
+    if (o.from === 'raw') out.push('写真を押すと、大きく開きます');
+    if (!S.live) out.push('映像はいまのものです。地球に表示中の時刻のものではありません');
+    return out;
+  }
+  const camSay = () => { if (!CAM.o) return; const t = C.camState(CAM.o, CAM, Date.now()), el = $('cam-say'), say = t.time ? `${t.text}（${fmt(t.time)}）` : t.text; if (el.textContent !== say) el.textContent = say; el.className = t.live ? 'live' : t.bad ? 'bad' : ''; $('cam-view').className = CAM.o.src ? 'photo' : ''; }; // 写真の場所は、届く前も取れないときも同じ大きさ（下の物が動くと、押し間違えるため）
+  function camOff() { if (CAM.url) URL.revokeObjectURL(CAM.url); clearTimeout(CAM.timer); Object.assign(CAM, { step: 'wait', live: null, play: null, time: null, when: 0, busy: 0, el: null, url: '' }); $('cam-view').textContent = ''; }
+  // 選んだカメラに合わせて、欄を出す・片づける。同じカメラのままなら触らない（映像が止まるので）
+  function camSync() {
+    const o = !D.on && S.item && S.item.kind === 'cam' ? S.item.o : null;
+    if (o !== CAM.o) { CAM.o = o; CAM.feed = 0; camOff(); $('cam').hidden = !o; if (o) camOpen(); }
+  }
+  function camOpen() {
+    const o = CAM.o, view = $('cam-view'), pick = $('cam-pick');
+    pick.textContent = '';
+    if (o.from === 'yt') {
+      CAM.step = 'idle';
+      if (o.feeds.length > 1) o.feeds.forEach(([name], i) => { const b = document.createElement('button'); b.textContent = name; b.setAttribute('aria-pressed', i === CAM.feed); b.onclick = () => { const on = !!CAM.el; CAM.feed = i; camOff(); camOpen(); if (on) camPlay(); detail(); $('cam-pick').children[i].focus(); }; pick.append(b); });
+      // ファイルを直接開いたときは、YouTube が埋め込みを断る（開いているページの住所を送れないため）
+      if (!/^https?:$/.test(location.protocol)) { const a = document.createElement('a'), p = document.createElement('p'); a.href = o.feeds[CAM.feed][2] || `https://www.youtube.com/watch?v=${o.feeds[CAM.feed][1]}`; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'YouTube で映像を開く'; p.append(a); view.append(p); CAM.step = 'file'; } else { const b = document.createElement('button'); b.textContent = '▶　映像を読み込む（YouTube）'; b.onclick = camPlay; view.append(b); }
+    }
+    camSay(); askCam();
+  }
+  function camPlay() {
+    const f = document.createElement('iframe'), o = CAM.o;
+    camOff(); CAM.el = f; f.title = `${o.name}の映像`; f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
+    f.src = `https://www.youtube-nocookie.com/embed/${o.feeds[CAM.feed][1]}?enablejsapi=1&autoplay=1&mute=1&playsinline=1&rel=0&origin=${encodeURIComponent(location.origin)}`;
+    // 「聞いています」と送ると、プレーヤーが状態を送り返す。返事が無ければ「確かめられません」
+    f.onload = () => { let n = 0; const ask = () => { if (CAM.el !== f) return; if (CAM.live === null && CAM.step !== 'bad' && n++ < 8) { f.contentWindow.postMessage('{"event":"listening","id":1,"channel":"widget"}', 'https://www.youtube-nocookie.com'); CAM.timer = setTimeout(ask, 1000); } else if (CAM.step === 'wait') { CAM.step = 'on'; camSay(); } }; ask(); };
+    $('cam-view').append(f); camSay();
+  }
+  addEventListener('message', (e) => {
+    if (!CAM.el || e.origin !== 'https://www.youtube-nocookie.com' || e.source !== CAM.el.contentWindow || typeof e.data !== 'string') return;
+    let j; try { j = JSON.parse(e.data); } catch { return; }
+    if (!j || typeof j !== 'object') return;
+    const i = j.info;
+    if (j.event === 'onError') CAM.step = 'bad';
+    else if (i && typeof i === 'object') {
+      if (Number.isFinite(i.playerState)) CAM.play = i.playerState;
+      if (i.videoData && typeof i.videoData.isLive === 'boolean') { CAM.live = i.videoData.isLive; if (CAM.step === 'wait') CAM.step = 'on'; }
+    }
+    camSay();
+  });
+  // 静止画は、選んでいる間だけ取り直す。撮った時刻と画像がずれないよう、同じ返事から両方を読む
+  async function camGet(url) {
+    const r = await fetch(url, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(20000) });
+    if (!r.ok) throw new Error(r.status);
+    return [Date.parse(r.headers.get('last-modified') || ''), r];
+  }
+  async function askCam() {
+    const o = CAM.o, now = Date.now();
+    if (!o || !o.src || CAM.busy || document.hidden || now - CAM.when < (CAM.step === 'bad' ? 2 : o.every) * MIN - 5000) return;
+    const me = CAM.busy = Math.random();
+    let blob = null, time = null, src = '';
+    try {
+      if (o.from === 'raw') src = `${o.src}?t=${Math.floor(now / MIN)}`;
+      else if (o.from === 'img') { const [t, r] = await camGet(o.src); time = t; blob = await r.blob(); } else {
+        for (const [t, name] of C.camNames(now)) {
+          if (CAM.busy !== me || t <= CAM.time) break; // 前に届いた分まで戻ったら、新しい物はまだ無い
+          let put, r; try { [put, r] = await camGet(`https://www.data.jma.go.jp/vois/data/obs/camera/${o.src}/${name}.jpg`); } catch { continue; }
+          if (C.camReal(t, put)) { time = t; blob = await r.blob(); break; }
+        }
+      }
+      if (CAM.busy !== me) return;
+      if (blob) src = URL.createObjectURL(blob);
+      if (src) {
+        const img = new Image(); img.alt = `${o.name}の画像`; img.src = src;
+        try { await img.decode(); } catch (e) { if (blob) URL.revokeObjectURL(src); throw e; }
+        if (CAM.busy !== me) { if (blob) URL.revokeObjectURL(src); return; }
+        if (CAM.url) URL.revokeObjectURL(CAM.url);
+        let put = img;
+        if (o.from === 'raw') { put = document.createElement('a'); put.href = o.src; put.target = '_blank'; put.rel = 'noopener noreferrer'; put.append(img); } // 時刻の字が小さいので、元の大きさで開けるようにする
+        CAM.url = blob ? src : ''; CAM.time = time; $('cam-view').replaceChildren(put); CAM.step = 'on';
+      } else if (CAM.time === null) CAM.step = 'bad'; // 前の画像があれば残す。古くなれば、文がそう言う
+    } catch { if (CAM.busy !== me) return; if (!$('cam-view').firstChild || o.from === 'raw') { $('cam-view').textContent = ''; CAM.step = 'bad'; } }
+    CAM.busy = 0; CAM.when = Date.now(); camSay(); drawSection();
+  }
   // 選んだ物・指した物の、いまの位置
   const whereIs = (m) => (m.kind === 'sat' ? C.satAt(m.o, S.cursor) : m.kind === 'event' ? C.eventAt(m.o, S.cursor) : m.o);
   function drawPoints(G, low, dim) {
@@ -2000,7 +2148,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
       if (!S.layers[kind]) continue;
       tint(kind);
       for (const o of P.list()) {
-        const [x, y, show] = project(o.v || C.vec(o.lon, o.lat), G);
+        const [x0, y0, show] = project(o.v || C.vec(o.lon, o.lat), G), x = x0 + (P.shift || 0), y = y0 - (P.shift || 0);
         const seen = show >= 0.5 && x >= -20 && x <= W + 20 && y >= -20 && y <= H + 20;
         if (!seen && !P.wide) continue; // 輪や道すじのあるものは、中心が見えなくても描く
         g.globalAlpha = (P.wide ? 1 : show) * dim; P.draw(g, o, x, y, G, seen);
@@ -2293,6 +2441,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
     return [...out, `選んだ地点（${S.spot.city} の近く）では、${o && o.lost ? `${fmt(o.lost)} より先の位置が分からないため、次に通る時刻は出せません` : o ? (o.from <= S.cursor ? `いま見える高さ。${fmt(o.to)} ごろまで` : `次は ${fmt(o.from)} ごろ`) + `　いちばん高いとき ${Math.round(o.el)}°` : '48時間のうちに通りません'}`];
   }
   function detail() {
+    camSync();
     const el = $('detail'), q = S.quake;
     el.textContent = '';
     if (q) {
@@ -2392,7 +2541,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
     $('anoms-note').textContent = !S.fetched ? '地震データを待っています' : some ? (cov && cov.full ? '' : `${period()}のデータだけで調べています`)
       : !cov ? NONE : cov.full ? 'この時刻までに、目立つ地震はありません' : `${period()}、目立つ地震はありません`;
     layerText(); detail(); drawSection(); drawLine(); // 文の長さで断面の高さが変わるので、文が先
-    askTide();
+    askTide(); askCam();
   }
   function list() {
     const ul = $('anoms');
@@ -2535,24 +2684,26 @@ if (typeof module !== 'undefined') module.exports = Skin;
   const hit = (px, py) => {
     if (!S.layers.quakes) return null;
     const G = geo();
-    let best = null, bd = 1e9;
+    let best = null, bd = 1e9, near = 1e9;
     for (const q of S.quakes) {
       if (!shown(q) || quiet(q)) continue;
       const [x, y, show] = project(q.v, G), d = Math.hypot(x - px, y - py) - size(q.mag);
-      if (show > 0.5 && d < 7 && d < bd) { bd = d; best = q; }
+      if (show > 0.5 && d < 7 && d < bd) { bd = d; best = q; near = Math.hypot(x - px, y - py); }
     }
-    return best;
+    // カメラの印そのものを押したら、近くの地震より先にする（日本やチリでは、地震の印に隠れて押せなくなるため）
+    const m = best && hitItem(px, py);
+    return m && m.kind === 'cam' && m.d < near ? null : best;
   };
   const hitItem = (px, py) => {
     let best = null, bd = 11;
     // 衛星は数が多く、地面を選ぶじゃまになるので、ISS のほかは当たりを小さくする
     for (const m of marks) { const d = Math.hypot(m.x - px, m.y - py); if (d < bd && (d < 6 || (!m.small && (m.kind !== 'sat' || m.o.id === ISS)))) { bd = d; best = m; } }
-    return best && { kind: best.kind, o: best.o };
+    return best && { kind: best.kind, o: best.o, d: bd };
   };
   const fingers = new Map();
-  let travel = 0, tap = { t: 0, x: 0, y: 0 };
+  let travel = 0, tap = { t: 0, x: 0, y: 0 }, camTap = false, camGo = 0;
   const at = (e) => { const r = map.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  map.onpointerdown = (e) => { if (!fingers.size) travel = 0; else travel = 99; fingers.set(e.pointerId, at(e)); map.setPointerCapture(e.pointerId); fly = null; };
+  map.onpointerdown = (e) => { camTap = false; if (!fingers.size) travel = 0; else travel = 99; fingers.set(e.pointerId, at(e)); map.setPointerCapture(e.pointerId); fly = null; };
   map.onpointermove = (e) => {
     const p = at(e), old = fingers.get(e.pointerId);
     if (!old) {
@@ -2587,12 +2738,18 @@ if (typeof module !== 'undefined') module.exports = Skin;
     const p = at(e), q = hit(...p), m = q ? null : hitItem(...p);
     const o = q || (m && whereIs(m)), ll = o ? [o.lon, o.lat] : unproject(...p);
     if (ll) select(ll[0], ll[1], q, false, m);
+    camTap = !!m && m.kind === 'cam';
     if (!F.on) return;
     const now = performance.now(), twice = now - tap.t < 400 && Math.hypot(p[0] - tap.x, p[1] - tap.y) < 24;
     tap = { t: twice ? 0 : now, x: p[0], y: p[1] };
+    if (twice) camTap = false; // 中心にする操作なので、地球を見せたままにする
     if (twice && m && m.kind === 'sat') freeTo(m.o.id); else if (twice && ll) freeTo(null, { lon: ll[0], lat: ll[1] });
   };
   map.onpointerup = map.onpointercancel = up;
+  // スマホでは、映像の欄が画面の外にあるので送る。指を離した時に送ると、続く click が、送られた先のボタンに当たる
+  // 2回続けて押すこともあるので少し待ち、その間に次の指が来たらやめる
+  map.onclick = () => { if (camTap) camGo = setTimeout(() => $('cam').scrollIntoView({ block: 'nearest' }), 450); camTap = false; };
+  addEventListener('pointerdown', () => clearTimeout(camGo), true);
   map.onpointerleave = () => { S.hover = S.over = null; };
   sec.onclick = (e) => {
     const r = sec.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
@@ -2765,7 +2922,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
     document.body.classList.toggle('deep', on); $('deep').hidden = $('deep-ctl').hidden = !on;
     press('b-deep', on); press('b-present', !on);
     if (on) { deepTo(u === undefined ? 0 : u); deepPlay(u === undefined && !still.matches); D.free = u !== undefined; if (!D.free) tour(); } else D.play = false;
-    resize(); if (!on) { refresh(true); if (land) flyTo(D.was.lon, D.was.lat); }
+    camSync(); resize(); if (!on) { refresh(true); if (land) flyTo(D.was.lon, D.was.lat); }
   }
   // 見どころを追いかけて、地球を回す。自分で回したら追いかけない
   function tour() { let i = 1; while (i < TOUR.length - 1 && TOUR[i][0] < D.u) i++; const a = TOUR[i - 1], b = TOUR[i], u = ease(C.clamp((D.u - a[0]) / (b[0] - a[0]), 0, 1)); S.lon = a[1] + C.wrap(b[1] - a[1]) * u; S.lat = a[2] + (b[2] - a[2]) * u; limitFlat(); }
@@ -2817,6 +2974,8 @@ if (typeof module !== 'undefined') module.exports = Skin;
     if (F.on && !$('free').hidden) freeBox(true);
   }
   new ResizeObserver(resize).observe(stage);
+  const roomed = new ResizeObserver(() => { if (F.on && !$('free').hidden) freeBox(); }); // 説明の行が増えたら、すぐ絵をよける
+  roomed.observe($('free-text')); roomed.observe($('pic'));
   addEventListener('resize', resize);
   let last = performance.now(), wasFast = false, clock = '', minute = 0, second = 0, half = 0, sunAt = 0;
   function frame(now) {
@@ -2846,7 +3005,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
     if (now - half > 400) { half = now; picTick(); if (F.on) { freeText(); freeBox(); } } // 衛星は1秒で数km動く
     const txt = fmt(S.cursor);
     if (txt !== clock) { clock = txt; $('clock').textContent = txt; }
-    if (now - minute > 30000) { minute = now; feedText(); if (S.live) refresh(true); if (S.pick) wantAir(); askTide(); }
+    if (now - minute > 30000) { minute = now; feedText(); if (S.live) refresh(true); if (S.pick) wantAir(); askTide(); camSay(); askCam(); }
   }
   const kept = load('layers'), open = load('genres');
   if (kept && typeof kept === 'object') for (const k of Object.keys(S.layers)) if (typeof kept[k] === 'boolean') S.layers[k] = kept[k];
@@ -2860,7 +3019,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
   if (load('flat')) { shape(true); S.flat = 1; } // 平面図の範囲は画面の大きさから決めるので、resize のあと
   refresh(true); feedText(); fetchFeed();
   setInterval(fetchFeed, 120000);
-  layerText(); fetchEvents(); pullAll(); setInterval(pullAll, 60000); addEventListener('visibilitychange', () => { pullAll(); askTide(); });
+  layerText(); fetchEvents(); pullAll(); setInterval(pullAll, 60000); addEventListener('visibilitychange', () => { pullAll(); askTide(); askCam(); });
   const chosen = () => { try { return localStorage.getItem(`${KEEP}-pic`) !== null; } catch { return false; } };
   const pic0 = load('pic'); if (typeof pic0 === 'string' && Object.hasOwn(PICS, pic0)) setPic(pic0); else if (load('pic') === null && !chosen()) { ownPic = 'earth'; setPic('earth', true); } // 1度も選んでいなければ、地球の姿を出す
   const lens0 = load('lens'); if (typeof lens0 === 'string' && Object.hasOwn(C.LENSES, lens0)) lens(lens0);
@@ -2870,7 +3029,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
   space(); setInterval(space, 300000); addEventListener('visibilitychange', space);
   openView(); addEventListener('hashchange', openView);
   requestAnimationFrame(frame);
-  window.KIYO = { F, free, freeTo, freeView, freeAim, projectSat, lens, lit: () => lit, pull, S, drawBase, unproject, project: (lon, lat) => project(C.vec(lon, lat), geo()), limitFlat, select, timeTo, fetchEvents, setPic, got, POINTS, tides, tideNow, airNow, D, deep, deepTo, drawDeep, viewLink, openView, tminus, geo, sun: () => sun, tilesSeen, shot: picShot, tiles, skin: () => skin, setSkin: (v) => { const o = skin; skin = v; dirty = true; return o; }, marks: () => marks }; // 試験用
+  window.KIYO = { F, free, freeTo, freeView, freeAim, projectSat, lens, lit: () => lit, pull, S, drawBase, unproject, project: (lon, lat) => project(C.vec(lon, lat), geo()), limitFlat, select, timeTo, fetchEvents, setPic, got, POINTS, tides, tideNow, CAM, askCam, airNow, D, deep, deepTo, drawDeep, viewLink, openView, tminus, geo, sun: () => sun, tilesSeen, shot: picShot, tiles, skin: () => skin, setSkin: (v) => { const o = skin; skin = v; dirty = true; return o; }, marks: () => marks }; // 試験用
 })();
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* 無くても動く */ });</script>
