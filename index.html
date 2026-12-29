@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; img-src data: 'self' blob: https://www.nps.gov; frame-src https://www.youtube-nocookie.com; connect-src https://api.ioda.inetintel.cc.gatech.edu https://earthquake.usgs.gov https://celestrak.org https://eonet.gsfc.nasa.gov https://services.swpc.noaa.gov https://gibs.earthdata.nasa.gov https://www.jma.go.jp https://www.gdacs.org https://volcanoes.usgs.gov https://ll.thespacedevs.com https://api.open-meteo.com https://marine-api.open-meteo.com https://air-quality-api.open-meteo.com https://www.ioc-sealevelmonitoring.org https://www.data.jma.go.jp https://www.eso.org https://trek.nasa.gov">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; img-src data: 'self' blob: https://www.nps.gov; frame-src https://www.youtube-nocookie.com; connect-src https://api.ioda.inetintel.cc.gatech.edu https://earthquake.usgs.gov https://celestrak.org https://eonet.gsfc.nasa.gov https://services.swpc.noaa.gov https://gibs.earthdata.nasa.gov https://www.jma.go.jp https://www.gdacs.org https://volcanoes.usgs.gov https://ll.thespacedevs.com https://api.open-meteo.com https://marine-api.open-meteo.com https://air-quality-api.open-meteo.com https://www.ioc-sealevelmonitoring.org https://www.data.jma.go.jp https://www.eso.org https://trek.nasa.gov https://ccmc.gsfc.nasa.gov">
 <meta name="referrer" content="no-referrer">
 <title>KIYO EARTH</title>
 <meta name="description" content="地球の目立つ地震と自然災害・人工衛星、その真下と真上を見る観測計器">
@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2305080f'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2322d3ee' stroke-width='2'/%3E%3Cpath d='M16 2v28' stroke='%23f43f5e' stroke-width='2'/%3E%3C/svg%3E">
-<style>:root{--bg:#02040a;--line:rgba(255,255,255,.1);--ink:#f2f5f8;--dim:#9aa6b4;--on:#8fd3ff;--alert:#ff5a4f;--glass:rgba(12,17,26,.62);--fill:rgba(255,255,255,.07);--num:"Segoe UI Variable Display","Segoe UI",system-ui,"Noto Sans JP","Yu Gothic UI","Hiragino Sans",sans-serif;--l:clamp(236px,20vw,292px);--r:clamp(312px,23vw,356px);--gap:18px;color-scheme:dark}
+<style>:root{--bg:#02040a;--line:rgba(255,255,255,.1);--ink:#f2f5f8;--dim:#9aa6b4;--on:#8fd3ff;--alert:#ff5a4f;--glass:rgba(12,17,26,.62);--fill:rgba(255,255,255,.07);--num:"Segoe UI Variable Display","Segoe UI",system-ui,"Noto Sans JP","Yu Gothic UI","Hiragino Sans",sans-serif;--l0:clamp(236px,20vw,292px);--l:var(--l0);--r:clamp(312px,23vw,356px);--gap:18px;color-scheme:dark}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font:13px/1.6 "Noto Sans JP","Yu Gothic UI","Hiragino Sans",sans-serif;display:grid;
@@ -59,8 +59,10 @@ button[aria-pressed=true],#deep-jump button[aria-pressed=true]{background:#f2f5f
 #sec-pos{grid-column:1/3;color:var(--dim)}
 #idx{grid-area:1/2;display:flex;align-items:center;gap:8px;font-size:11px;line-height:1.35;color:var(--dim)}
 #idx b{font:600 30px/1 var(--num);color:var(--ink);padding:0 4px}#idx.hot b{color:var(--alert)}
-#section{flex:1 0 0;min-height:320px;width:100%}
-#detail{padding:8px 16px 8px;border-top:1px solid var(--line);color:var(--dim);min-height:76px}#detail b{color:var(--ink)}#detail .tide{display:block;width:100%;height:72px;margin:6px 0 4px}a{color:var(--on)}
+#sec-wrap{flex:1 0 0;min-height:320px;position:relative}#sec-wrap.low{flex:none;min-height:0}#section{display:block;position:absolute;inset:0;width:100%;height:100%}
+#sec-wrap button{position:absolute;left:4px;width:50px;min-height:0;padding:0;border:0;border-radius:8px}#sec-wrap button[aria-expanded=false]{width:calc(100% - 8px)}#sec-wrap button:hover{background:var(--fill)}
+#right details{border-bottom:0}#right summary{padding:8px 14px;font-size:12px}#cam details{border-top:0}#cam summary{padding:8px 0}#left-tab,#left-pin{display:none}
+#detail{padding:0 16px 8px;color:var(--dim);min-height:76px}#detail b{color:var(--ink)}#detail .tide{display:block;width:100%;height:72px;margin:6px 0 4px}a{color:var(--on)}
 #cam{padding:0 16px 10px;scroll-margin-bottom:56px}#cam[hidden]{display:none}#cam-say{font-size:12px;line-height:1.5;min-height:3em;margin-bottom:6px;color:var(--dim)}#cam-say.live{color:#c9e8ff}#cam-say.live::before{content:"●";color:var(--alert);margin-right:5px}#cam-say.bad{color:#fbbf24}
 #cam-view{background:#000;border:1px solid var(--line);border-radius:12px;overflow:hidden}#cam-view:empty{display:none}#cam-view.photo{display:block;position:relative;width:100%;aspect-ratio:16/9;max-height:65vh}#cam-view.photo img{position:absolute;inset:0;height:100%;object-fit:contain}#cam-view iframe{display:block;width:100%;aspect-ratio:16/9;min-height:200px;max-height:max(200px,65vh);border:0}#cam-view img{display:block;width:100%;height:auto}#cam-view button,#cam-view p{display:grid;place-items:center;width:100%;min-height:200px;padding:16px;border:0;text-align:center}
 #cam-pick{margin-top:6px}#cam-pick:empty{display:none}
@@ -79,26 +81,32 @@ body.deep #deep::before{content:'';position:absolute;inset:-18px -40px -18px -28
 #deep-eras{display:flex;gap:2px!important;margin:0 8px -4px}#deep-eras span{min-width:0;overflow:hidden;white-space:nowrap;text-align:center;font-size:10px;line-height:14px;color:#aebac6;background:var(--fill);border-radius:3px}#deep-eras span::before{content:attr(data-n)}#deep{isolation:isolate}#deep-say,#deep-era{text-wrap:pretty}
 #keys{position:absolute;left:14px;bottom:10px;max-width:calc(100% - 84px);pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;gap:5px}body:not(.deep) #keys{display:none}#ice-key,.legend{padding:5px 9px;border-radius:10px;background:#05080fb3;pointer-events:none;display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:#c3ccd6}#ice-key span,.legend span{white-space:nowrap}#ice-key i,.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}#ice-key .ice{background:linear-gradient(135deg,#f0f7fc,#96b8d0)}#ice-key .out{background:rgb(196,184,118)}#ice-key .under{background:rgb(15,46,74);box-shadow:0 0 0 1px #3f6f95}.legend .coast{border-top:2px solid #b9d3dd;height:0!important;border-radius:0!important;vertical-align:4px!important}#ice-key .coast{height:0;border-top:2px solid #2f9fb8;border-radius:0;vertical-align:4px}
 body:is(.deep,.sky){grid:"h" 64px "s" minmax(0,1fr) "f" 152px / minmax(0,1fr)}
-body:is(.deep,.sky) :is(#left,#right,.ctl,#line,#pic,#feed),body.sky #share{display:none}body:is(.deep,.sky) #pos{visibility:hidden}
+body:is(.deep,.sky) :is(#left-tab,#left,#right,.ctl,#line,#pic,#feed),body.sky #share{display:none}body:is(.deep,.sky) #pos{visibility:hidden}
 body.sky{grid-template-rows:64px minmax(0,1fr) 122px}#sky{position:absolute;left:12px;top:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}#sky[hidden],#sky-ctl[hidden],#sky-text p:empty{display:none}#sky-text>*{width:fit-content;max-width:100%}#sky button{pointer-events:auto;border-radius:99px;background:var(--glass);backdrop-filter:blur(22px) saturate(1.5)}#sky button[aria-pressed=true]{background:#f2f5f8}
 #sky-text{flex-basis:100%;font-size:13px;text-shadow:0 0 4px #05080f,0 0 9px #05080f,0 1px 2px #05080f;font-variant-numeric:tabular-nums}#sky-text b{font-size:17px}#sky-item{color:#ffe9b8}#sky-note{color:#cfe6fb}#sky-about{color:#c3ccd6;font-size:12px}
 #sky-ctl{display:flex;flex-direction:column;gap:7px}#sky-ctl>div:first-child{display:flex;align-items:center;gap:10px}#sky-ctl button{white-space:nowrap}#sky-live[aria-pressed=true]{background:var(--alert);color:#1a0503}#sky-day{font:inherit;color:var(--ink);background:var(--fill);border:1px solid var(--line);border-radius:10px;padding:4px 8px;margin-left:auto}#sky-clock{font:600 19px/1 var(--num);font-variant-numeric:tabular-nums}
 #sky-line{appearance:none;width:100%;height:18px;margin:0;border-radius:9px;border:1px solid var(--line);cursor:ew-resize}#sky-line::-webkit-slider-thumb{appearance:none;width:8px;height:26px;border-radius:4px;background:#fff;box-shadow:0 0 0 2px #02040acc}#sky-line::-moz-range-thumb{width:8px;height:26px;border:0;border-radius:4px;background:#fff;box-shadow:0 0 0 2px #02040acc}#sky-hours{display:flex;justify-content:space-between;color:var(--dim);font:11px/1 var(--num)}
 #free,#uni{position:absolute;left:12px;top:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}#free[hidden],#uni[hidden]{display:none}#uni button,#free button{pointer-events:auto;border-radius:99px;background:var(--glass);backdrop-filter:blur(22px) saturate(1.5)}#uni button[aria-pressed=true],#free button[aria-pressed=true]{background:#f2f5f8}button:disabled{color:#4a6070;cursor:default}
 #uni-text,#free-text{flex-basis:100%;font-size:13px;color:var(--ink);text-shadow:0 0 5px #05080f,0 0 10px #05080f;font-variant-numeric:tabular-nums}#uni-text b,#free-text b{font-size:16px}#free-note{color:var(--dim)}
-#uni [hidden],body.uni.away #pic{display:none}#uni-act:empty{display:none}#uni-size,#uni-from{color:var(--dim);font-size:12px}#uni-stamp{height:13px;max-width:100%;opacity:.85}#left .seg:first-child{flex-wrap:wrap}#left .seg:first-child button{flex:1 0 45%}
+#uni [hidden],body.uni.away #pic,body[data-scene] #uni-places,body[data-scene] #uni-scale,body[data-scene=shield] #pic{display:none}#wx-steps small{display:block;color:inherit;font:11px/1.3 var(--num);opacity:.75;min-height:1.3em}#wx-chart{display:block;width:min(360px,100%);height:58px;margin-top:6px}#uni-act:empty,#uni-size:empty{display:none}#uni-size,#uni-from{color:var(--dim);font-size:12px}#uni-stamp{height:13px;max-width:100%;opacity:.85}#left>.seg:first-of-type{flex-wrap:wrap}#left>.seg:first-of-type button{flex:1 0 45%}
 .slow{display:none}body.free .slow{display:block}body.free [data-speed="3600"],body.free [data-speed="21600"]{display:none}.look{display:block;margin:6px 0 2px}
 @media (max-height:600px){#free-note{display:none}}
 /* 広い画面: 地球を画面いっぱいに描き、欄をその上に浮かせる。欄に隠れない所は app.js の measure が測る */
 @media (min-width:901px){
   #stage{grid-area:1/1/-1/-1}header,aside,footer{position:relative;z-index:2}header{background:linear-gradient(#02040acc,#02040a00);pointer-events:none}header>*{pointer-events:auto}
   #left,#right,footer{border:1px solid var(--line);border-radius:20px;background:var(--glass);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 20px 50px #0007,inset 0 1px 0 rgba(255,255,255,.06)}
-  #left{margin:0 0 10px var(--gap)}#right{margin:0 var(--gap) 10px 0}footer{margin:0 var(--gap) 14px}
+  #left{margin:0 0 10px var(--gap);width:var(--l0)}#right{margin:0 var(--gap) 10px 0}#right.low{align-self:start;max-height:calc(100% - 10px)}
+  /* 左の欄: カーソルが離れたら畳み、左端の細い札だけを残す。開いた欄は地球の上に重ねる（地球は動かさない）。「開いたままにする」なら、地球を欄のとなりに置く */
+  #left-pin{display:block;flex:none;align-self:flex-end;margin:-4px 0 -6px;padding:2px 10px;border-radius:99px;font-size:11px;color:var(--dim)}#left-pin[aria-pressed=true]{color:#0a0e14}
+  body.tuck{--l:30px}body.tuck #left{z-index:4;transition:transform .2s,opacity .2s}body.tuck #left:not(.out){background:#0b111bf0}body.tuck #left.out{transform:translateX(calc(-100% - 20px));opacity:0;visibility:hidden;transition:transform .2s,opacity .2s,visibility 0s .2s}
+  body.tuck:not(.deep,.sky) #left-tab{display:flex;grid-area:l;position:relative;z-index:3;align-items:center;justify-content:center;width:30px;margin:0 0 10px var(--gap);padding:0;border-radius:14px;background:var(--glass);backdrop-filter:blur(22px) saturate(1.5);color:#c3ccd6;font-size:12px}#left-tab::before{content:"";position:absolute;inset:0 0 0 calc(-1*var(--gap) - 2px)}#left-tab span{writing-mode:vertical-rl;letter-spacing:.2em}
+footer{margin:0 var(--gap) 14px}
   #pic,#free,#uni{left:calc(var(--l) + var(--gap) + 14px)}#pic{bottom:132px;max-width:min(340px,calc(100% - var(--l) - var(--r) - 130px))}.zoom{right:calc(var(--r) + var(--gap) + 14px);bottom:132px}
   #free,#uni{top:62px;right:calc(var(--r) + var(--gap) + 14px)}#deep,#sky{top:84px}#sky{left:28px;right:28px}body:is(.deep,.sky) .zoom{right:24px;bottom:168px}body.sky .zoom{bottom:140px}#keys{left:24px;bottom:168px}#toast{bottom:150px}
 }
 @media (max-width:1240px){:root{--gap:10px}}
 @media (min-width:901px) and (max-width:1100px),(max-width:360px){#uni .seg button{padding:5px 4px;font-size:12px}}
+@media (prefers-reduced-motion:reduce){#left{transition:none!important}}
 @media (prefers-reduced-transparency:reduce){:root{--glass:#0c111a}}
 @media (max-width:900px){
   html,body{height:auto}
@@ -108,7 +116,7 @@ body.sky{grid-template-rows:64px minmax(0,1fr) 122px}#sky{position:absolute;left
   #stage{flex:none;height:min(100vw,56vh)}footer{height:150px;padding:10px 14px}.ctl{flex-wrap:wrap}#clock{font-size:15px;margin-left:0;order:-1;flex-basis:100%}
   #space{margin:0;flex-basis:100%;font-size:12px}
   footer{flex:none;height:212px;border-bottom:1px solid var(--line)}
-  #section{flex:none;height:440px}#anoms{max-height:320px}
+  #sec-wrap{flex:none;height:440px}#right summary{padding:11px 14px}#anoms{max-height:320px}
   summary{padding:11px 2px}#pic{left:8px;bottom:8px;padding:5px 10px;font-size:11.5px}
   button{min-height:40px}#left label{padding:10px 0}
   header{column-gap:8px}h1{font-size:15px;letter-spacing:.08em}#era button{padding:3px 7px;letter-spacing:0}#share{padding:3px 12px}#toast{bottom:20px}
@@ -123,6 +131,15 @@ body.sky{grid-template-rows:64px minmax(0,1fr) 122px}#sky{position:absolute;left
 @media (min-width:901px) and (max-height:799px){#keys{left:auto;right:84px;max-width:240px;align-items:flex-end}body.deep-open #deep{max-height:calc(100% - 256px);overflow-y:auto;pointer-events:auto;background:#05080fd9;border-radius:12px}body.deep-open #deep::before{display:none}body.deep-open #deep-more{position:sticky;top:0;bottom:0;background:#1b2432}}
 @media (max-width:900px){body.deep-open #keys,body.deep-open .zoom{display:none}}
 @media (max-width:900px) and (max-height:480px){body.deep header{padding:4px 14px}body.deep footer{padding:6px 14px}#deep{top:4px;right:auto;width:41%;max-height:calc(100% - 8px);overflow-y:auto;pointer-events:auto}#deep-when{font-size:20px}#deep-say{font-size:12px;line-height:1.45}#deep-sub{font-size:11px;line-height:1.4}#deep-era{font-size:11px}body.deep #deep::before{display:none}body.deep:not(.deep-open) #deep-note{-webkit-line-clamp:1}body.deep .zoom{display:none}#keys{left:auto;right:8px;width:180px;max-width:none;bottom:6px}#ice-key,.legend{font-size:10px!important}#ice-key span,.legend span{white-space:normal}}
+@media (max-height:640px){#wx-chart,body[data-scene] #uni-size{display:none}}
+@media (max-height:360px){body[data-scene] #uni-text{padding-right:56px}}
+/* 背の低い窓では、画像の説明が地球に重なるので、名前と日付と色の凡例だけにして隅に置く */
+@media (max-height:400px),(min-width:901px) and (max-height:640px){body[data-scene] #pic{max-width:124px;padding:4px 7px;font-size:10.5px;line-height:1.35}body[data-scene] #pic .more{display:none}}
+/* 大きめのスマホの横向き（幅は広いが背が低い）: 左右の欄と時間の帯を畳んで、まん中を空ける */
+@media (min-width:901px) and (max-height:480px){
+  body[data-scene]{--l:0px;--r:0px;grid-template-rows:48px minmax(0,1fr) 62px}body.tuck[data-scene] #left-tab,body[data-scene] :is(#left,#right,#line){display:none}
+  body[data-scene] #uni{top:50px}body[data-scene] #pic,body[data-scene] .zoom{bottom:70px}body[data-scene] #uni-text{padding-right:56px}
+}
 </style>
 </head>
 <body>
@@ -133,8 +150,13 @@ body.sky{grid-template-rows:64px minmax(0,1fr) 122px}#sky{position:absolute;left
   <button id="share">共有</button>
   <p id="feed" role="status">地震データを取得しています</p>
 </header>
+<button id="left-tab" aria-controls="left" aria-expanded="true"><span>メニュー</span></button>
 <aside id="left">
-  <div class="seg" role="group" aria-label="表示の形"><button id="b-globe" aria-pressed="true">地球儀</button><button id="b-flat" aria-pressed="false">平面図</button><button id="b-free" aria-pressed="false">自由視点</button><button id="b-uni" aria-pressed="false">月と太陽</button><button id="b-sky" aria-pressed="false">見上げる空</button></div>
+  <script>/* 畳む設定なら、最初に描くときから畳んでおく（本体の読み込みを待つと、一瞬見える）。鍵の名前は app.js の KEEP と同じ */
+  { let o; try { o = JSON.parse(localStorage.getItem('kiyo-earth-v1-left')); } catch { /* 読めなければ、はじめてと同じ */ }
+    if (!o || o.pin !== true) { document.body.classList.add('tuck'); if (o && o.out === true) document.currentScript.parentNode.classList.add('out'); } }</script>
+  <button id="left-pin" aria-pressed="false">開いたままにする</button>
+  <div class="seg" role="group" aria-label="表示の形"><button id="b-globe" aria-pressed="true">地球儀</button><button id="b-flat" aria-pressed="false">平面図</button><button id="b-free" aria-pressed="false">自由視点</button><button id="b-uni" aria-pressed="false">月と太陽</button><button id="b-sky" aria-pressed="false">見上げる空</button><button id="b-wx" aria-pressed="false">宇宙天気</button></div>
   <div class="seg" role="group" aria-label="見方"><button id="b-normal" aria-pressed="true">すべて</button><button id="b-anomaly" aria-pressed="false">異常だけ</button></div>
   <div class="seg lens" role="group" aria-label="レンズ（見たいもので切り替える）"><button data-lens="" aria-pressed="true">自分で選ぶ</button><button data-lens="ground" aria-pressed="false">地震・火山</button><button data-lens="weather" aria-pressed="false">天気</button><button data-lens="disaster" aria-pressed="false">災害</button><button data-lens="space" aria-pressed="false">宇宙</button><button data-lens="net" aria-pressed="false">通信</button></div>
   <section id="genres">
@@ -233,6 +255,7 @@ body.sky{grid-template-rows:64px minmax(0,1fr) 122px}#sky{position:absolute;left
       <p class="hint">見上げる空: 星・星座線・天の川も <a href="https://github.com/ofrohn/d3-celestial" target="_blank" rel="noopener">d3-celestial</a> のデータ。惑星は <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener">NASA/JPL の軌道の近似値</a>から計算。「現在地」は端末の中だけで使い、どこへも送りません</p>
       <p class="hint">「地球の姿」の雲: NASA の前日の衛星写真（VIIRS）から、白い所を取り出したもの。雪・氷・海の照り返しが混ざることがあり、冬の極の近くは写っていない。海の照り返しと、地球のふちの大気の光は、太陽の位置から描いた演出で、観測ではない</p>
       <p class="hint">月の表面: NASA/GSFC/Arizona State University（LRO WAC、NASA Moon Trek の配信）。太陽の写真: NASA SDO/HMI、NOAA GOES SUVI。黒点群: NOAA SWPC（どれも NOAA SWPC の配信）。太陽の写真は地球の側から撮った1枚で、裏側は写らず、色は後からつけたもの。月・太陽の位置と軌道は、このアプリの計算</p>
+      <p class="hint">宇宙天気: フレア・太陽風・Kp は NOAA SWPC。CME とフレアの位置は <a href="https://ccmc.gsfc.nasa.gov/tools/DONKI/" target="_blank" rel="noopener">NASA CCMC の DONKI</a>（研究用で、公式の予報は NOAA SWPC）。磁気圏の境目は Shue ほか（1998）、衝撃波は Jelínek ほか（2012）、磁力線は IGRF-14 の双極子、CME の進み方は Vršnak ほか（2013）の式で、このアプリが計算したモデル</p>
       <p class="hint">人工衛星: CelesTrak。オーロラ・太陽風・Kp・X 線: NOAA Space Weather Prediction Center</p>
       <p class="hint">ネット障害: IODA, Georgia Institute of Technology</p>
       <p class="hint">昔の地形: PALEOMAP PaleoDEM、Scotese &amp; Wright（2018）<a href="https://doi.org/10.5281/zenodo.5460860" target="_blank" rel="noopener">doi:10.5281/zenodo.5460860</a>。大陸の動き: PALEOMAP、Scotese（2016）<a href="https://doi.org/10.5281/zenodo.10596610" target="_blank" rel="noopener">doi:10.5281/zenodo.10596610</a>、GPlates Web Service（どちらも <a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a>。加工して使用）。地質年代の境目: 国際年代層序表 2026-06（ICS）</p>
@@ -247,7 +270,7 @@ body.sky{grid-template-rows:64px minmax(0,1fr) 122px}#sky{position:absolute;left
 </aside>
 <main id="stage">
   <canvas id="map" tabindex="0" aria-label="地球。ドラッグで回す、ホイールで拡大、クリックで地点を選ぶ。自由視点では、右ドラッグで傾き、ダブルクリックで中心にする"></canvas>
-  <div id="pic" hidden><p id="pic-text"></p><div id="pic-key"><span id="pic-lo"></span><i id="pic-bar"></i><span id="pic-hi"></span></div></div>
+  <div id="pic" hidden><p id="pic-text"><span></span><span class="more"></span></p><div id="pic-key"><span id="pic-lo"></span><i id="pic-bar"></i><span id="pic-hi"></span></div></div>
   <div id="deep" hidden><p id="deep-era"></p><p id="deep-when"></p><p id="deep-say" aria-live="polite"></p><p id="deep-tip"></p><p id="deep-full" hidden></p><p id="deep-sub"></p><button id="deep-more" aria-expanded="false" aria-controls="deep-full">くわしく</button></div>
   <div id="keys"><p id="ice-key" hidden><span><i class="ice"></i>氷床</span><span class="old"><i class="out"></i>いまは海で、当時は陸</span><span class="old"><i class="under"></i>いまは陸で、当時は海</span><span class="old"><i class="coast"></i>いまの海岸線</span></p>
   <p id="veg-key" class="legend" hidden><span><i style="background:rgb(24,82,46)"></i>熱帯の森</span><span><i style="background:rgb(66,112,60)"></i>温帯の森</span><span><i style="background:rgb(52,92,78)"></i>北の森</span><span><i style="background:rgb(122,128,58)"></i>草原・低木</span><span><i style="background:rgb(172,122,82)"></i>砂漠</span><span><i style="background:rgb(118,120,134)"></i>ツンドラ</span></p>
@@ -258,11 +281,12 @@ body.sky{grid-template-rows:64px minmax(0,1fr) 122px}#sky{position:absolute;left
     <div id="free-text"><b id="free-name"></b><p id="free-now"></p><p id="free-under"></p><p id="free-note"></p></div>
   </div>
   <div id="uni" class="over" hidden>
-    <div class="seg" role="group" aria-label="見る所"><button data-place="earth">地球</button><button data-place="orbit">衛星の軌道</button><button data-place="moon">月</button><button data-place="moonway">月の軌道</button><button data-place="sun">太陽</button><button data-place="sunway">公転軌道</button></div>
-    <div class="seg" role="group" aria-label="天体の大きさ"><button id="uni-big" aria-pressed="true">見やすく</button><button id="uni-real" aria-pressed="false">実際の大きさ</button></div>
+    <div class="seg" id="uni-places" role="group" aria-label="見る所"><button data-place="earth">地球</button><button data-place="orbit">衛星の軌道</button><button data-place="moon">月</button><button data-place="moonway">月の軌道</button><button data-place="sun">太陽</button><button data-place="sunway">公転軌道</button></div>
+    <div class="seg" id="uni-scale" role="group" aria-label="天体の大きさ"><button id="uni-big" aria-pressed="true">見やすく</button><button id="uni-real" aria-pressed="false">実際の大きさ</button></div>
+    <div class="seg" id="wx-steps" role="group" aria-label="太陽から地球へ" hidden><button data-wx="sun">太陽<small></small></button><button data-wx="wind">太陽風と CME<small></small></button><button data-wx="shield">磁気圏<small></small></button><button data-wx="aurora">オーロラ<small></small></button></div>
     <div class="seg" id="uni-light" role="group" aria-label="太陽を見る光" hidden><button data-light="visible">見える光</button><button data-light="red">304Å</button><button data-light="gold">171Å</button></div>
     <div class="seg"><button id="uni-end">閉じる</button></div>
-    <div id="uni-text"><b id="uni-name"></b><p id="uni-now"></p><p id="uni-act"></p><p id="uni-size"></p><p id="uni-from"></p><canvas id="uni-stamp" hidden aria-label="太陽の写真に焼き込まれた撮影時刻"></canvas></div>
+    <div id="uni-text"><b id="uni-name"></b><p id="uni-now"></p><p id="uni-act"></p><p id="uni-size"></p><p id="uni-from"></p><canvas id="uni-stamp" hidden aria-label="太陽の写真に焼き込まれた撮影時刻"></canvas><canvas id="wx-chart" role="img" hidden></canvas></div>
   </div>
   <div id="sky" hidden>
     <div id="sky-text"><b id="sky-name"></b><p id="sky-now"></p><p id="sky-item"></p><p id="sky-note"></p><p id="sky-about"></p></div>
@@ -279,13 +303,16 @@ body.sky{grid-template-rows:64px minmax(0,1fr) 122px}#sky{position:absolute;left
     <div id="idx"><b id="idx-n">－</b><span>異常の目安 0〜100<br><small id="idx-why">地震だけで計算</small></span></div>
   </div>
   <section id="cam" aria-label="ライブカメラ" hidden>
+    <details data-fold="cam" open>
+    <summary>ライブカメラ</summary>
     <p id="cam-say" role="status"></p>
     <div id="cam-view"></div>
     <div id="cam-pick" class="seg" role="group" aria-label="カメラを選ぶ"></div>
+    </details>
   </section>
-  <canvas id="section" aria-label="選んだ地点の断面図"></canvas>
+  <div id="sec-wrap"><canvas id="section" aria-label="選んだ地点の断面図"></canvas><button data-band="orbit" aria-label="軌道"></button><button data-band="air" aria-label="空"></button><button data-band="surf" aria-label="地表"></button><button data-band="deep" aria-label="地下"></button></div>
   <p id="air-by">空と地表の天気: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></p>
-  <p id="detail"></p>
+  <details data-fold="detail" open><summary>説明</summary><p id="detail"></p></details>
 </aside>
 <footer>
   <div class="ctl">
@@ -718,6 +745,94 @@ const Core = (() => {
     return { day: Date.parse(`${day}T00:00:00Z`), list: list.map((o) => ({ no: o.region, lat: o.latitude, lon: wrap(o.carrington_longitude), area: o.area, spots: o.number_spots })).sort((a, b) => b.area - a.area) };
   }
   const regionsOk = (r, ms) => !!r && ms >= r.day - 12 * HOUR && ms < r.day + 48 * HOUR;
+  // ---------- 太陽から地球へ（フレア・CME・太陽風・磁気圏・磁気嵐） ----------
+  const num = (v) => typeof v === 'number' && Number.isFinite(v);
+  // フレアの等級 → X 線の強さ（W/m²）。M1.5 = 1.5e-5
+  const flareFlux = (c) => { const m = /^([ABCMX])(\d+(?:\.\d+)?)$/.exec(c); return m ? m[2] * { A: 1e-8, B: 1e-7, C: 1e-6, M: 1e-5, X: 1e-4 }[m[1]] : NaN; };
+  // この7日のフレア（NOAA SWPC の xray-flares-7-day.json）。time は最大になった時刻
+  function parseFlares(j) {
+    if (!Array.isArray(j)) throw new Error('形が違います');
+    return j.map((o) => ({ time: utc(o && o.max_time), cls: o && o.max_class })).filter((o) => Number.isFinite(o.time) && flareFlux(o.cls) > 0).sort((a, b) => a.time - b.time);
+  }
+  // 太陽風のこの1時間（propagated-solar-wind-1-hour.json）。1行目が項目の名前。time は測った時刻、at は地球に着く見込みの時刻
+  function parseWind(j) {
+    const name = Array.isArray(j) && j[0], k = Array.isArray(name) ? ['time_tag', 'speed', 'density', 'bz', 'by', 'propagated_time_tag'].map((n) => name.indexOf(n)) : [-1];
+    if (k.includes(-1)) throw new Error('形が違います');
+    const out = j.slice(1).filter(Array.isArray).map((r) => ({ time: utc(r[k[0]]), v: r[k[1]], n: r[k[2]], bz: r[k[3]], by: r[k[4]], at: utc(r[k[5]]) }))
+      .filter((o) => Number.isFinite(o.time) && num(o.v) && o.v >= 100 && o.v <= 3000 && num(o.n) && o.n > 0 && o.n < 500 && num(o.bz) && Math.abs(o.bz) <= 200 && num(o.by) && Math.abs(o.by) <= 200);
+    if (!out.length) throw new Error('値がありません');
+    return out.sort((a, b) => a.time - b.time);
+  }
+  // 時刻 now の太陽風。いちばん新しい1分の値（下の欄と食い違わないように、ならさない）。20分より古ければ使わない
+  function windNow(rows, now) {
+    const o = (rows || []).findLast((q) => q.time <= now);
+    return o && now - o.time <= HOUR / 3 ? { ...o, p: 1.6726e-6 * o.n * o.v * o.v } : null; // p: 風の圧力（nPa。陽子だけで計算）
+  }
+  // Kp の観測と予測。配信元は、まだ来ていない時間帯にも estimated を付けるので、始まりが now より後なら予測とする。seen: 予測でないか　rough: まだ速報の推定か
+  function parseKpAll(j, now = Date.now()) {
+    if (!Array.isArray(j)) throw new Error('形が違います');
+    const out = j.map((o) => ({ time: utc(o && o.time_tag), kp: o && o.kp, seen: !!o && o.observed !== 'predicted' && utc(o.time_tag) <= now, rough: !!o && o.observed === 'estimated' })).filter((o) => Number.isFinite(o.time) && num(o.kp) && o.kp >= 0 && o.kp <= 9);
+    if (!out.length) throw new Error('空です');
+    return out.sort((a, b) => a.time - b.time);
+  }
+  const stormOf = (kp) => (kp >= 9 ? 5 : clamp(Math.round(kp) - 4, 0, 4)); // 磁気嵐の尺度 G1〜G5（Kp 5〜9。9- は G4）。0 は嵐でない
+  // CME（NASA CCMC DONKI）。いちばん確かな解析だけ。t0 は太陽から21.5半径の所を通った時刻、lon は地球の向きから西が正。hit は、地球に着くと計算されたときの見込み（side: かすめる　mild: 影響は小さい）
+  function parseCmes(j) {
+    if (!Array.isArray(j)) throw new Error('形が違います');
+    const out = [];
+    for (const o of j) {
+      const a = ((o && o.cmeAnalyses) || []).filter((x) => x && x.isMostAccurate).sort((x, y) => utc(y.submissionTime) - utc(x.submissionTime))[0], from = utc(o && o.startTime);
+      if (!a || !Number.isFinite(from) || typeof o.activityID !== 'string') continue;
+      const t0 = utc(a.time21_5), run = (a.enlilList || []).filter((e) => e && Number.isFinite(utc(e.modelCompletionTime))).sort((x, y) => utc(y.modelCompletionTime) - utc(x.modelCompletionTime))[0], due = run ? utc(run.estimatedShockArrivalTime) : NaN;
+      if (!Number.isFinite(t0) || !num(a.latitude) || Math.abs(a.latitude) > 90 || !num(a.halfAngle) || a.halfAngle <= 0 || a.halfAngle > 90 || !num(a.speed) || a.speed < 50 || a.speed > 5000) continue;
+      const kp = run ? [run.kp_18, run.kp_90, run.kp_135, run.kp_180].filter(num) : [];
+      out.push({ id: o.activityID, from, t0, lat: a.latitude, lon: num(a.longitude) && Math.abs(a.longitude) <= 180 ? a.longitude : null, half: a.halfAngle, v: a.speed, link: starts(o.link, 'https://ccmc.gsfc.nasa.gov/'),
+        hit: Number.isFinite(due) ? { time: due, side: !!run.isEarthGB, mild: !!run.isEarthMinorImpact, kp: kp.length ? [Math.min(...kp), Math.max(...kp)] : null } : null });
+    }
+    for (const c of out) c.w = c.hit ? cmeWind(c) : CME_WIND;
+    return out.sort((a, b) => a.from - b.from);
+  }
+  // 地球に着く見込みの時刻が分かっている CME は、その時刻に先頭が地球の距離へ届くように、まわりの風の速さを決める
+  function cmeWind(c) {
+    let a = 200, b = 1200; const far = sunDist(c.hit.time);
+    for (let i = 0; i < 40; i++) { const w = (a + b) / 2; if (cmeFront({ ...c, w }, c.hit.time) < far) a = w; else b = w; }
+    return (a + b) / 2;
+  }
+  // フレアの起きた所（DONKI の FLR）。"N15W74" を太陽の緯度と、地球の向きから西が正の経度にする
+  function parseFlareSpots(j) {
+    if (!Array.isArray(j)) throw new Error('形が違います');
+    return j.map((o) => { const m = /^([NS])(\d{1,2})([EW])(\d{1,3})$/.exec((o && o.sourceLocation) || ''); return m && { time: utc(o.peakTime), cls: o.classType, lat: m[2] * (m[1] === 'N' ? 1 : -1), lon: m[4] * (m[3] === 'W' ? 1 : -1) }; })
+      .filter((o) => o && Number.isFinite(o.time) && flareFlux(o.cls) > 0 && Math.abs(o.lat) <= 90 && Math.abs(o.lon) <= 180).sort((a, b) => a.time - b.time);
+  }
+  // CME の先頭が太陽の中心からどこまで来たか（km）。まわりの太陽風（w。ふつうは400km/s）に引きずられて、速い物は遅く、遅い物は速くなる簡単なモデル（DBM、Vršnak ほか 2013）
+  const CME_FROM = 21.5 * R_SUN, CME_DRAG = 2e-8, CME_WIND = 400;
+  function cmeFront(c, ms) {
+    const t = (ms - c.t0) / 1000, d = c.v - c.w, s = d < 0 ? -1 : 1;
+    if (t < 0) return ms < c.from ? 0 : R_SUN + (CME_FROM - R_SUN) * ((ms - c.from) / Math.max(1, c.t0 - c.from)); // 見つかってから21.5半径までは、まっすぐつなぐ
+    return CME_FROM + (s / CME_DRAG) * Math.log(1 + s * CME_DRAG * d * t) + c.w * t;
+  }
+  // 磁気圏の境目（Shue ほか 1998）。太陽の方向から測った角度 th（ラジアン）での、地球の中心からの距離（地球の半径の何倍か）
+  function magnetopause(bz, p) {
+    const r0 = (10.22 + 1.29 * Math.tanh(0.184 * (bz + 8.14))) * p ** (-1 / 6.6), a = (0.58 - 0.007 * bz) * (1 + 0.024 * Math.log(p));
+    return { r0, a, at: (th) => r0 * (2 / (1 + Math.cos(th))) ** a };
+  }
+  // その手前にできる衝撃波（Jelínek ほか 2012）
+  function bowShock(p) { const r0 = 15.02 * p ** (-1 / 6.55), l = 1.17; return { r0, at: (th) => (2 * r0) / (Math.cos(th) + Math.hypot(Math.cos(th), l * Math.sin(th))) }; }
+  // 地球の磁石の軸（IGRF-14 の2025年の、双極子の3つの値）。北の極の経度・緯度
+  const POLE_N = lonlat([1410.3, -4545.5, 29350].map((x) => x / Math.hypot(1410.3, 4545.5, 29350)));
+  // 双極子の磁力線。l は赤道での距離（地球の半径の何倍か）。磁石の軸を z としたときの点の並び。経度 lon
+  function fieldLine(l, lon, n = 40) {
+    const top = Math.acos(Math.sqrt(1 / l)) / D;
+    return Array.from({ length: n + 1 }, (_, i) => { const b = top * (2 * i / n - 1), r = l * Math.cos(b * D) ** 2; return vec(lon, b).map((x) => x * r); });
+  }
+  // 太陽風の磁力線（パーカーのらせん）。太陽の自転（25.38日）で、外へ行くほど後ろへ曲がる角度（度）
+  const spiral = (km, v) => ((360 / (25.38 * 86400)) * km) / v;
+  // オーロラの見込みがある所の、赤道にいちばん近い緯度。[北, 南]。無ければ null
+  function auroraEdge(a) {
+    const go = (s) => { for (let b = 30; b <= 90; b++) for (let i = 0; i < 360; i++) if (a.grid[i * 181 + s * b + 90] >= AURORA_MIN) return b; return null; };
+    return [go(1), go(-1)];
+  }
+
   // 幅 w0 の眺めから、d だけ離れた所の幅 w1 の眺めへ、引いて寄る道（van Wijk と Nuij の式）。s は0〜1。u は進んだ割合、w は幅
   function swoop(w0, w1, d, s) {
     if (d < 1e-3 * Math.max(w0, w1)) return { w: w0 * (w1 / w0) ** s, u: s };
@@ -1333,6 +1448,7 @@ const Core = (() => {
     parseTide, tideSensor, tideAt, TIDE_SPAN, TC_KIND, tcIds, typhoonOk, parseTyphoon, typhoonAt, LENSES, NEUTRAL, litLayers,
     NET_SOURCE, netOk, parseNet, netAt, satInfo, PASS_EL, nextPass, encodeView, decodeView, deepYears, deepAt, yearsText, eraText, PERIOD, PAST_W, PAST_H, PAST_COL, FLOW_W, FLOW_H, VEG_W, VEG_H, VEG_COL, SHORE_AT, pastStack, pastAt, pastLevel, vegAt, vegPaint, pastPaint, ICE_W, ICE_H, ICE_STEP, ICE_TOP, ICE_COL, iceStack, iceCode, iceSea, edgeField, openEdge, iceField, iceSteps, iceAt, iceInfo, icePaint, plateTurn, openRing, inOpen, townAt, along,
     AU, R_MOON, R_SUN, moonDist, sunDist, heaven, swoop, lightTime, sunFace, parseRegions, regionsOk, moon, SHINDO, shindoOk, parseShindo, ALERT_KIND, LEVEL, alertOk, parseAlerts, alertAt, WATCH, watchOk, parseWatch, launchOk, parseLaunches, launchesAt, parseFlare, parseTimes, picTime, weather, parseHourly, hourAt, compass,
+    flareFlux, parseFlares, parseWind, windNow, parseKpAll, stormOf, parseCmes, parseFlareSpots, CME_FROM, cmeFront, magnetopause, bowShock, POLE_N, fieldLine, spiral, auroraEdge,
     parseAurora, auroraOk, AURORA_MIN, auroraValue, parseKp, kpAt, parseNow, parseSats, satOk, eventOk, satAt, elevation, SAT_DAYS, KINDS, parseEvents, eventAt, eventSize, NEMO,
     D, R_EARTH, HOUR, NEAR_KM, ZOOM_MAX, clamp, wrap, vec, lonlat, dot, matrix, rotate, unrotate, angle, distance, bearing, circle,
     sun, sunAltitude, solarHour, decode, inRing, isLand, parseQuakes, waveAngle, WAVE_DEPTH, nearby, anomalyIndex, coverage, findAnomalies,
@@ -1706,7 +1822,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
   let auroraNext = 0, spaceNext = 0; // この時刻までは、次を取りに行かない
   // オーロラは1回で約0.9MBあるので15分ごと。消しているとき・ページが隠れているときは取りに行かない
   async function fetchAurora() {
-    if (document.hidden || !S.layers.aurora || Date.now() < auroraNext) return;
+    if (document.hidden || !(S.layers.aurora || U.wx) || Date.now() < auroraNext) return;
     auroraNext = Date.now() + 14 * 60000; S.auroraBusy = true; layerText();
     try { S.aurora = C.parseAurora(await getJson(`${SWPC}json/ovation_aurora_latest.json`)); } catch { auroraNext = Date.now() + 4 * 60000; } // 失敗したら、次の5分ごとの回でやり直す
     S.auroraBusy = false; dirty = true; layerText();
@@ -1941,7 +2057,8 @@ if (typeof module !== 'undefined') module.exports = Skin;
     const when = !s ? '' : p.lights && nightCity ? '昼は2004年、夜の明かりは2016年の合成' : p.free || (p.step < DAY ? fmt(s.t) : `${d.getUTCMonth() + 1}/${d.getUTCDate()}（世界時）`);
     const cd = clouds && new Date(clouds.t), cloudSay = S.pic !== 'earth' || !s ? '' : !skin ? '　簡易表示（GPU を使えないため、雲は入っていない）' : cd ? `　雲は${cd.getUTCMonth() + 1}/${cd.getUTCDate()}の衛星写真` : Date.now() < cloudFail ? '　雲は取得できません' : !times.cloud || cloudWant() !== null ? '　雲は取得しています' : '　雲はありません';
     const none = picFast() ? '速い早送りの間は出しません' : Date.now() < (picFail[S.pic] || 0) ? '取得できません。しばらくしてやり直します' : times[S.pic] && picWant() === null ? 'この時刻の画像はありません' : '取得しています';
-    $('pic-text').textContent = `${p.name}　${s ? when : none}${cloudSay}${s && p.note ? `　${p.note}` : ''}${s && skin ? `　細かさ 約${{ 5: '2km', 6: '1km', 7: '500m', 8: '250m' }[p.top]}まで` : ''}`;
+    const [head, more] = $('pic-text').children; head.textContent = `${p.name}　${s ? when : none}`; // 背の低い窓の宇宙天気では、名前と日付と凡例だけを出す（style.css の .more）
+    more.textContent = `${cloudSay}${s && p.note ? `　${p.note}` : ''}${s && skin ? `　細かさ 約${{ 5: '2km', 6: '1km', 7: '500m', 8: '250m' }[p.top]}まで` : ''}`;
     const ramp = RAMPS[S.pic];
     $('pic-key').hidden = !ramp;
     if (ramp) { $('pic-lo').textContent = p.lo; $('pic-hi').textContent = p.hi; $('pic-bar').style.background = `linear-gradient(90deg,${ramp.join(',')})`; }
@@ -2032,7 +2149,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
   function measure() {
     room = { l: 0, r: 0, t: 0, b: 0 };
     if (innerWidth <= 900) { if (D.on && H > 420) { room.t = 126; room.b = 48; } else if (D.on && W > 600) { room.l = W * 0.42; room.r = 190; } return; } // 時代の説明と凡例のぶん。文の長さで地球が動かないように、決めた高さにする。横向きのスマホは、左に説明・右に凡例
-    const s = stage.getBoundingClientRect(), at = (id) => { const b = $(id).getBoundingClientRect(); return b.width && b.height ? b : null; }, l = at('left'), r = at('right');
+    const s = stage.getBoundingClientRect(), at = (id) => { const b = $(id).getBoundingClientRect(); return b.width && b.height ? b : null; }, l = at(document.body.classList.contains('tuck') ? 'left-tab' : 'left'), r = at('right');
     room = { l: l ? l.right - s.left : 0, r: r ? s.right - r.left : 0, t: Math.max(0, document.querySelector('header').getBoundingClientRect().bottom - s.top), b: Math.max(0, s.bottom - document.querySelector('footer').getBoundingClientRect().top) };
   }
   const wide = () => W - room.l - room.r, tall = () => H - room.t - room.b;
@@ -2563,7 +2680,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
   }
   function camOpen() {
     const o = CAM.o, view = $('cam-view'), pick = $('cam-pick');
-    pick.textContent = '';
+    pick.textContent = ''; if (folds.cam) return; // 畳んでいる間は読まない
     if (o.from === 'yt') {
       CAM.step = 'idle';
       if (o.feeds.length > 1) o.feeds.forEach(([name], i) => { const b = document.createElement('button'); b.textContent = name; b.setAttribute('aria-pressed', i === CAM.feed); b.onclick = () => { const on = !!CAM.el; CAM.feed = i; camOff(); camOpen(); if (on) camPlay(); detail(); $('cam-pick').children[i].focus(); }; pick.append(b); });
@@ -2600,7 +2717,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
   }
   async function askCam() {
     const o = CAM.o, now = Date.now();
-    if (!o || !o.src || CAM.busy || document.hidden || now - CAM.when < (CAM.step === 'bad' ? 2 : o.every) * MIN - 5000) return;
+    if (!o || !o.src || folds.cam || CAM.busy || document.hidden || now - CAM.when < (CAM.step === 'bad' ? 2 : o.every) * MIN - 5000) return;
     const me = CAM.busy = Math.random();
     let blob = null, time = null, src = '';
     try {
@@ -2818,6 +2935,17 @@ if (typeof module !== 'undefined') module.exports = Skin;
     return [w, h];
   }
   let near = [], ground = null, dots = [];
+  // 畳んだ項目。右の欄の段（orbit・air・surf・deep）と、説明・ライブカメラ・出典。畳んだものだけ true で覚える
+  const folds = Object.fromEntries(Object.entries(load('folds') || {}).filter(([k, v]) => ['orbit', 'air', 'surf', 'deep', 'detail', 'cam'].includes(k) ? v === true : k === 'credit' && v === false));
+  const fold = (k, shut) => { if (folds[k] === shut) return; folds[k] = shut; save('folds', folds); };
+  // 段の高さ。地下を畳んだら、残りの段は決めた高さにして、欄を短くする
+  function bands() {
+    const row = innerWidth <= 900 ? 40 : 28, box = $('sec-wrap'), size = (h) => [folds.orbit ? row : h * 0.14, folds.air ? row : Math.max(70, h * 0.13), folds.surf ? row : Math.max(80, h * 0.15)];
+    const a = folds.deep ? size(560) : null, high = a ? `${8 + a[0] + a[1] + a[2] + row}px` : '';
+    if (box.style.height !== high) box.style.height = high;
+    box.classList.toggle('low', !!a); $('right').classList.toggle('low', !!a);
+    return a || size(sec.clientHeight);
+  }
   // 手元にデータがある期間。無い期間まで「記録なし」と言わないため、画面の文はこの期間だけについて言う
   let cov = null;
   const NONE = 'この期間のデータがありません';
@@ -2884,17 +3012,24 @@ if (typeof module !== 'undefined') module.exports = Skin;
     return [a.join('　'), b.length ? `${b.join('　')}（モデル）` : ''];
   }
   function drawSection() {
-    const [w, h] = fit(sec, sg), c = sg;
+    const [orbit, air, surf] = bands(), [w, h] = fit(sec, sg), c = sg;
     if (h < 60) return;
-    const L = 58, R = w - 16, mid = (L + R) / 2, top = 8, orbit = h * 0.14, air = Math.max(70, h * 0.13), surf = Math.max(80, h * 0.15);
+    const L = 58, R = w - 16, mid = (L + R) / 2, top = 8;
     const y1 = top + orbit, y2 = y1 + air, y3 = y2 + surf, y4 = h - 26;
     dots = [];
     c.textBaseline = 'middle';
     const label = (a, b, y) => { c.fillStyle = INK; c.font = `600 12px ${NUM}`; c.textAlign = 'left'; c.fillText(a, 14, y); if (b) { c.fillStyle = DIM; c.font = `11px ${NUM}`; c.fillText(b, 14, y + 15); } };
-    drawOrbit(c, L, R, top, y1 - 3, label);
-    drawAir(c, L, R, y1, y2 - 3, label);
-    label('地表', ground ? (ground.land ? '陸' : '海') : '', y2 + surf / 2 - 8);
-    if (ground) {
+    // 段の名前の左に、開け閉めの印。押す所は、上に重ねたボタン
+    for (const [k, y, tall, at] of [['orbit', top, orbit, orbit / 2 - 1.5], ['air', y1, air, air / 2 - 1.5], ['surf', y2, surf, folds.surf ? surf / 2 : surf / 2 - 8], ['deep', y3, h - y3, folds.deep ? (h - y3) / 2 : 12]]) {
+      const b = document.querySelector(`[data-band=${k}]`), shut = !!folds[k], m = y + at;
+      b.style.top = `${y}px`; b.style.height = `${tall - 2}px`; b.setAttribute('aria-expanded', !shut);
+      c.strokeStyle = DIM; c.lineWidth = 1.5; c.beginPath(); if (shut) { c.moveTo(6, m - 3); c.lineTo(9, m); c.lineTo(6, m + 3); } else { c.moveTo(5, m - 1.5); c.lineTo(8, m + 1.5); c.lineTo(11, m - 1.5); } c.stroke();
+      if (shut) { label(b.getAttribute('aria-label'), '', m); if (k !== 'orbit') { c.strokeStyle = LINE; c.lineWidth = 1; c.beginPath(); c.moveTo(14, y - 0.5); c.lineTo(R, y - 0.5); c.stroke(); } }
+    }
+    if (!folds.orbit) drawOrbit(c, L, R, top, y1 - 3, label);
+    if (!folds.air) drawAir(c, L, R, y1, y2 - 3, label);
+    if (!folds.surf) label('地表', ground ? (ground.land ? '陸' : '海') : '', y2 + surf / 2 - 8);
+    if (ground && !folds.surf) {
       const alt = C.sunAltitude(sun, S.pick.lon, S.pick.lat), hr = C.solarHour(sun, S.pick.lon), m = Math.floor(hr * 60);
       c.textAlign = 'left'; c.font = `12px ${NUM}`; c.fillStyle = INK;
       const where = alt > 0 ? '昼' : alt > -18 ? '薄明' : '夜';
@@ -2903,6 +3038,8 @@ if (typeof module !== 'undefined') module.exports = Skin;
       const [a, b] = airLine();
       c.fillStyle = INK; c.fillText(a, L + 8, y2 + surf / 2 + 8, R - L - 12); c.fillStyle = DIM; c.fillText(b, L + 8, y2 + surf / 2 + 26, R - L - 12);
     }
+    if (folds.deep) return;
+    label('地下', '', y3 + 12);
     c.fillStyle = '#081019'; c.fillRect(L, y3, R - L, y4 - y3);
     c.strokeStyle = ground ? (ground.land ? '#8fb58a' : ON) : LINE; c.lineWidth = 2; c.beginPath(); c.moveTo(L, y3); c.lineTo(R, y3); c.stroke();
     // 浅い所を見やすくするため、深さの目盛りは平方根
@@ -3247,7 +3384,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
     if (e.button === 2) rightAt = performance.now();
     if (!fingers.size) map.classList.remove('drag');
     if (e.type !== 'pointerup' || travel > 4 || D.on || (F.on && e.button === 2)) return;
-    if (U.on) { const k = uniHit(...at(e)); if (k) uniGo(k); return; }
+    if (U.on) { const k = uniHit(...at(e)); if (k && U.wx) { if (k !== 'moon') wxGo(k === 'sun' ? 'sun' : 'shield'); } else if (k) uniGo(k); return; }
     if (K.on) { const m = skyHit(...at(e)); K.pick = m && { kind: m.kind, id: m.id }; K.key = ''; skyText(); return; }
     const p = at(e), q = hit(...p), m = q ? null : hitItem(...p);
     const o = q || (m && whereIs(m)), ll = o ? [o.lon, o.lat] : unproject(...p);
@@ -3272,6 +3409,46 @@ if (typeof module !== 'undefined') module.exports = Skin;
     detail(); drawSection();
   };
 
+  // ---------- 欄を畳む・開く（開け閉めは覚える） ----------
+  for (const b of document.querySelectorAll('[data-band]')) b.onclick = () => { fold(b.dataset.band, !folds[b.dataset.band]); drawSection(); };
+  $('credit').dataset.fold = 'credit';
+  for (const d of document.querySelectorAll('[data-fold]')) {
+    const k = d.dataset.fold; if (typeof folds[k] === 'boolean') d.open = !folds[k];
+    d.addEventListener('toggle', () => {
+      if (!!folds[k] === !d.open && k !== 'credit') return;
+      fold(k, !d.open); if (k === 'cam' && CAM.o) { camOff(); if (d.open) camOpen(); } // 畳んだら映像を止める
+      detail(); drawSection();
+    });
+  }
+  // 左の欄。広い画面では、カーソルが離れたら畳む。左端の札に載せるか押すと開く
+  const left = $('left'), tab = $('left-tab'), side = Object.assign({ pin: false, out: false }, load('left'));
+  let sideWait = 0, sideIn = false, sideAt = -1e9, sideFrom = null, sideMiss = false; // sideAt: 開いた時刻　sideFrom: 載せて開いたときのカーソルの場所　sideMiss: いまの押しは、札を押したつもりのもの
+  function sideSet(out) {
+    clearTimeout(sideWait); sideWait = 0; if (!out) { sideIn = false; sideAt = performance.now(); }
+    if (out && left.contains(document.activeElement)) document.activeElement.blur();
+    left.classList.toggle('out', out && !side.pin); tab.setAttribute('aria-expanded', !out);
+    if (side.out !== out) { side.out = out; save('left', side); }
+  }
+  function sidePin(on) { side.pin = on; document.body.classList.toggle('tuck', !on); press('left-pin', on); }
+  const sideLater = (out, ms) => { if (!sideWait) sideWait = setTimeout(() => { sideSet(out); sideIn = !out; }, ms); }, sideStay = () => { clearTimeout(sideWait); sideWait = 0; };
+  const sidePut = (e) => Math.hypot(e.clientX - sideFrom[0], e.clientY - sideFrom[1]) < 6; // 載せて開いたときから、動いていない
+  $('left-pin').onclick = (e) => { sidePin(!side.pin); side.out = false; sideIn = e.detail > 0; save('left', side); resize(true); };
+  tab.onclick = (e) => { sideSet(false); sideFrom = null; sideIn = e.detail > 0 && e.pointerType !== 'touch'; if (!e.detail) $('b-globe').focus(); }; // e.detail が0なら、キーボードで押した
+  addEventListener('pointermove', (e) => {
+    if (side.pin || innerWidth <= 900 || e.pointerType === 'touch' || e.buttons || !(e.target instanceof Element)) return; // 地球を回している間は、開け閉めしない
+    const on = left.contains(e.target);
+    if (side.out) { if (tab.contains(e.target)) { sideFrom = [e.clientX, e.clientY]; sideLater(false, 120); } else sideStay(); } else if (on) { sideIn = true; sideStay(); if (sideFrom && !sidePut(e)) sideFrom = null; } else if (sideIn && !tab.contains(e.target)) sideLater(true, 300);
+  });
+  document.documentElement.addEventListener('pointerleave', (e) => { if (side.out) sideStay(); else if (!side.pin && e.pointerType !== 'touch' && sideIn && !e.buttons) sideLater(true, 300); });
+  addEventListener('pointerdown', (e) => { if (!side.pin && !side.out && innerWidth > 900 && !left.contains(e.target) && !tab.contains(e.target)) sideSet(true); }, true);
+  // 札のあった所を、開いた直後（2回押しも）か、載せたまま動かさずに押した最初の1回は、札を押したつもりとみなす（重なって出た欄の項目を押さない）
+  left.addEventListener('wheel', () => { sideFrom = null; sideAt = -1e9; }, { passive: true }); // 一覧を送ったら、欄を見て押している
+  left.addEventListener('pointerdown', (e) => { const put = sideFrom && sidePut(e); sideFrom = null; sideMiss = !side.pin && (put || performance.now() - sideAt < 600) && e.clientX <= tab.getBoundingClientRect().right; }, true);
+  left.addEventListener('mousedown', (e) => { if (sideMiss) e.preventDefault(); }, true);
+  left.addEventListener('click', (e) => { if (sideMiss && e.detail) { e.preventDefault(); e.stopPropagation(); } }, true);
+  left.addEventListener('focusout', (e) => { if (!side.pin && !side.out && !sideIn && innerWidth > 900 && e.relatedTarget && !left.contains(e.relatedTarget)) sideSet(true); });
+  sidePin(side.pin === true); left.classList.toggle('out', side.out === true && !side.pin); tab.setAttribute('aria-expanded', !side.out);
+
   function timeTo(t, playing) {
     edge = Date.now();
     S.live = t >= edge; S.playing = !S.live && playing; S.cursor = C.clamp(t, edge - SPAN, edge);
@@ -3289,6 +3466,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
   line.onpointermove = (e) => { if (scrub) seek(e); };
   line.onpointerup = line.onpointercancel = () => { scrub = false; };
   addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !side.pin && !side.out && innerWidth > 900 && left.contains(document.activeElement)) { sideSet(true); tab.focus(); e.preventDefault(); return; }
     if ((D.on || F.on || U.on || K.on) && e.key === 'Escape') { if (D.on) deep(false); else if (K.on) sky(false); else if (U.on) uni(false); else free(false); e.preventDefault(); return; }
     if (e.ctrlKey || e.altKey || e.metaKey || e.target.matches('input')) return;
     const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
@@ -3600,21 +3778,29 @@ if (typeof module !== 'undefined') module.exports = Skin;
   // ---------- 月と太陽まで（衛星の軌道・月・公転軌道） ----------
   // とても遠くから望遠鏡で見た形（平行投影）で、どの天体も同じ縮尺で置く。距離の単位は km、向きは星に対して止まった向き（赤道座標）
   // px: 1km が何画素か　ra・lat: 見ている側の向き　body: まん中に置く天体　big: 小さすぎる天体を見えるまで大きく描く
-  const U = { on: false, px: 0, ra: 0, lat: 0, body: 'earth', big: true, light: 'visible', top: 0, low: 0, fly: null, was: null, pic: false, follow: null, span: 0, least: 1, base: 0, rule: null, photo: false, spots: [], marks: [], cut: [], now: null, key: '', drawn: 0 };
+  const U = { on: false, px: 0, ra: 0, lat: 0, body: 'earth', big: true, light: 'visible', top: 0, low: 0, fly: null, was: null, pic: false, follow: null, span: 0, least: 1, base: 0, rule: null, photo: false, spots: [], marks: [], cut: [], now: null, key: '', drawn: 0, wx: null };
   const BODY = { earth: { name: '地球', r: C.R_EARTH, min: 9, col: '#3f7fc4' }, moon: { name: '月', r: C.R_MOON, min: 5, col: '#c9c6bf' }, sun: { name: '太陽', r: C.R_SUN, min: 16, col: '#ffdf9e' } };
   const POLE = { moon: C.vec(270, 66.56), sun: C.vec(286.13, 63.87) }; // 月は黄道の北極（傾き1.5度は省く）、太陽は自転の北極
   const GEO_R = 42164, unit = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   // 説明の字に隠れない所の、まん中と短い辺。いつもの地球儀の大きさに近いときは、地球儀と同じ所に置いて、つなぎ目を無くす
   const uniRoom = () => { const G = geo(), a = Math.max(room.t, U.top), b = Math.max(room.b, U.low), h = Math.max(64, H - a - b), k = U.body === 'earth' ? C.clamp(Math.log2(G.R / (C.R_EARTH * U.px)), 0, 1) : 1; return { cx: G.cx, cy: G.cy + (a + h / 2 - G.cy) * ease(k), fit: Math.min(wide(), h) }; };
   const uniFit = () => uniRoom().fit;
-  function uniBox() { const s = stage.getBoundingClientRect(), p = $('pic').getBoundingClientRect(); U.top = $('uni-text').getBoundingClientRect().bottom - s.top + 8; U.base = Math.max(room.b, p.height && wide() < 600 ? s.bottom - p.top : 0); U.low = U.base + 40; } // base: ものさしを置く高さ
+  function uniBox() { const s = stage.getBoundingClientRect(), p = $('pic').getBoundingClientRect(); U.top = $('uni-text').getBoundingClientRect().bottom - s.top + 8; U.base = Math.max(room.b, p.height && wide() < 600 && !(U.wx && p.width < 150) ? s.bottom - p.top : 0); U.low = U.base + 40; } // base: ものさしを置く高さ
   // 寄せる上限。地球は、説明の字で空きが狭くても、いつもの地球儀の大きさ（そこで地球儀へ戻る）まで寄せられるようにする
   const uniMax = (b) => Math.max(uniFit() * 1.5, b === 'earth' ? geo().R * 1.02 : 0) / BODY[b].r, uniMin = () => uniFit() / 4.2e8;
   // ボタンの行き先。span は画面の短い辺に入れる長さ（km）、from は「地球から見た向き」にする天体、lat は軌道が見えるように見下ろす角度
-  const PLACES = { earth: { body: 'earth', span: 15600 }, orbit: { body: 'earth', span: 112000 }, moon: { body: 'moon', span: 4400, from: 'moon' }, moonway: { body: 'earth', span: 960000, lat: 58 }, sun: { body: 'sun', span: 2300000, from: 'sun' }, sunway: { body: 'sun', span: 3.7e8, lat: 58 } };
+  const PLACES = { earth: { body: 'earth', span: 15600 }, orbit: { body: 'earth', span: 112000 }, moon: { body: 'moon', span: 4400, from: 'moon' }, moonway: { body: 'earth', span: 960000, lat: 58 }, sun: { body: 'sun', span: 2300000, from: 'sun' }, sunway: { body: 'sun', span: 3.7e8, lat: 58 },
+    wind: { body: 'sun', span: 3.5e8, from: 'above' }, shield: { body: 'earth', span: 370000, from: 'side' }, aurora: { body: 'earth', span: 15600, from: 'night' } }; // 宇宙天気の3つ
   // span: ボタンで選んだ、画面に入れる長さ。手で拡大するまでは、説明の行数や窓の大きさが変わっても合わせ直す
   // follow: 「地球から見た向き」を保つ天体。時刻が動いても追い、手で回したらやめる
-  const uniFace = (at, k) => C.lonlat(unit(at[k].map((x) => -x)));
+  // side・above: 太陽が左、地球が右に来る向き。above は、公転の面を斜め上から見下ろす　night: 地球の夜の側を、北の高い所から
+  const uniFace = (at, k) => {
+    if (at[k]) return C.lonlat(unit(at[k].map((x) => -x)));
+    const ra = C.lonlat(unit(at.sun))[0]; if (k === 'night') return [ra + 180, 58];
+    if (k === 'side') return [ra + 90, 12];
+    let lat = 0, best = 1e9; for (let b = 0; b <= 85; b++) { const d = Math.abs(Math.acos(C.clamp(C.dot(C.vec(ra + 90, b), POLE.moon), -1, 1)) / C.D - 40); if (d < best) { best = d; lat = b; } }
+    return [ra + 90, lat];
+  };
   const uniAt = (ms) => ({ earth: [0, 0, 0], ...C.heaven(ms) });
   function uni(on, go, seen = 0) { // seen: 戻る直前に見えていた地球の半径
     if (on === U.on) { if (on && go) uniGo(go); return; }
@@ -3627,12 +3813,12 @@ if (typeof module !== 'undefined') module.exports = Skin;
       if (!S.pic) { setPic('earth', true); U.pic = true; }
       if (go) uniGo(go);
     } else {
-      seen = Math.max(seen, geo().R); U.on = false; U.fly = null; S.flat = S.flatTo = U.was.flat;
+      seen = Math.max(seen, geo().R); U.on = false; wxSet(null); U.fly = null; S.flat = S.flatTo = U.was.flat;
       if (go === 'stay') { S.lon = U.ra - C.gmst(S.cursor); S.lat = U.lat; S.zoom = 1; S.flat = S.flatTo = 0; } else { S.lon = U.was.lon; S.lat = U.was.lat; S.zoom = U.was.zoom; }
       S.lon = C.wrap(S.lon); if (U.pic) setPic(null, true);
     }
     document.body.classList.toggle('uni', on); $('uni').hidden = !on;
-    press('b-uni', on); press('b-globe', !on && !S.flatTo); press('b-flat', !on && !!S.flatTo);
+    press('b-uni', on && !U.wx); press('b-globe', !on && !S.flatTo); press('b-flat', !on && !!S.flatTo);
     resize(); if (go === 'stay' && seen > geo().R * 1.03) S.zoom = Math.min(seen / geo().R, C.ZOOM_MAX); // 横向きのスマホでは戻ると地図が低くなるので、そのぶん拡大して、地球の大きさを続ける
     limitFlat();
   }
@@ -3704,7 +3890,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
     const l = spotsNow(), f = S.flare && Date.now() - S.flare.time < C.HOUR ? S.flare : null;
     if (!sunNear()) return '';
     const big = l && l[0], a = !l ? (spots.busy || !spots.next ? '黒点群は取得しています' : '黒点群は取得できません') : !big ? '黒点群はありません' : `黒点群 ${l.length}個（最大は ${big.no}番、地球の円の約${(big.area / 42).toFixed(big.area < 420 ? 1 : 0)}個ぶん）`; // 面積は太陽の半球の100万分の1が単位。地球の円は、その約42個ぶん
-    return `${a}${f && f.max ? `　フレア ${f.max}（${fmt(f.maxTime)}）` : ''}`;
+    return `${a}${f && f.max && !U.wx ? `　フレア ${f.max}（${fmt(f.maxTime)}）` : ''}`;
   }
   // 黒点群を丸で囲み、番号を添える
   function drawSpots(x, y, r, at, m) {
@@ -3734,7 +3920,8 @@ if (typeof module !== 'undefined') module.exports = Skin;
   // 視線の向きと、まん中の位置を決める。遠くへ飛ぶときは、いったん引いてから寄る
   function uniCam(now) {
     const at = uniAt(S.cursor); let mid = at[U.body];
-    if (U.span) { (U.fly ? U.fly.to : U).px = uniFit() / U.span; if (U.span === PLACES.sun.span) U.least = uniFit() / U.span; }
+    // 太陽風の眺めは、背の低い窓でも太陽と地球の間が見える幅をとる（上下は字の下に隠れてよい）
+    if (U.span) { (U.fly ? U.fly.to : U).px = Math.max(uniFit() / U.span, U.span === PLACES.wind.span ? Math.min(wide() * 0.3, 110) / C.AU : 0); if (U.span === PLACES.sun.span) U.least = uniFit() / U.span; }
     if (U.follow) { const o = U.fly ? U.fly.to : U; [o.ra, o.lat] = uniFace(at, U.follow); }
     if (U.fly) {
       const { from: a, to: b } = U.fly, u = C.clamp((now - U.fly.t) / 2600, 0, 1), k = ease(u), fit = uniFit(), gap = Math.hypot(...mid.map((x, i) => x - a.at[i])), s = C.swoop(fit / a.px, fit / b.px, gap, k);
@@ -3815,7 +4002,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
   const uniTime = (s) => (s < 60 ? `${s.toFixed(1)}秒` : `${Math.floor(s / 60)}分${Math.round(s % 60)}秒`);
   // 何も動いていなければ描き直さない。時刻は2秒ごと（衛星が1画素動くより短い）。早送り中は毎回
   function uniStill() {
-    const s = picShot(), o = sunPics[U.light], key = [W, H, U.px, U.ra.toFixed(3), U.lat.toFixed(3), U.body, U.big, U.light, U.top, U.low, room.b, S.mode, S.layers.sats, S.sats.length, Math.floor(S.cursor / 2000), s && s.id, clouds && clouds.t, !!moonMap.cv, !!(o && o.cv), o && o.at, !!skin].join();
+    const s = picShot(), o = sunPics[U.light], key = [W, H, U.px, U.ra.toFixed(3), U.lat.toFixed(3), U.body, U.big, U.light, U.top, U.low, room.b, S.mode, S.layers.sats, S.sats.length, Math.floor(S.cursor / 2000), s && s.id, clouds && clouds.t, !!moonMap.cv, !!(o && o.cv), o && o.at, !!skin, U.wx, U.wx && wxKey()].join();
     if (!U.fly && !dirty && key === U.key) return true;
     U.key = key; dirty = false; U.drawn++; return false;
   }
@@ -3824,7 +4011,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
     const { at, m, put } = uniCam(now), G = { cx: U.now.cx, cy: U.now.cy };
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, W, H); drawStars(g, { ...G, R: 1 });
     const P = {}; let grown = false; U.photo = false;
-    for (const k of Object.keys(BODY)) { const b = BODY[k], [x, y, z] = put(at[k]), real = b.r * U.px, r = U.big ? Math.max(real, b.min) : real; P[k] = { k, x, y, z, real, r }; }
+    for (const k of Object.keys(BODY)) { const b = BODY[k], [x, y, z] = put(at[k]), real = b.r * U.px, r = U.big || U.wx ? Math.max(real, U.wx === 'wind' && k === 'sun' ? 9 : b.min) : real; P[k] = { k, x, y, z, real, r }; }
     const apart = Math.hypot(P.moon.x - P.earth.x, P.moon.y - P.earth.y), far = 384400 * U.px; // 軌道が小さくなったら、月は地球の印に隠す
     P.moon.a = C.clamp((far - 16) / 14, 0, 1);
     // 見ている天体の手前にあって、重なって隠す天体は省く（地球から見た向きでは、地球がいちばん手前に来る）
@@ -3838,30 +4025,33 @@ if (typeof module !== 'undefined') module.exports = Skin;
     if (C.AU * U.px < 40 * W && C.AU * U.px > 20) lines.push({ c: 'sun', col: '#ffd59a', a: 0.6 * (P.earth.a ?? 1), pts: sunWay.v.map((v) => put(v.map((x, i) => x + at.sun[i]))) });
     const stroke = (back) => { g.lineWidth = 1.1; g.setLineDash([4, 4]); for (const l of lines) { g.globalAlpha = l.a * (back ? 0.6 : 1); g.strokeStyle = l.col; uniPath(l.pts, back, P[l.c].z); } g.setLineDash([]); g.globalAlpha = 1; };
     stroke(true);
+    if (U.wx) wxBack(at, m, put, P);
     const seen = Object.values(P).filter((b) => b.x > -b.r * 3 && b.x < W + b.r * 3 && b.y > -b.r * 3 && b.y < H + b.r * 3 && b.r < 6000).sort((a, b) => a.z - b.z);
     for (const b of seen) {
       const light = b.k === 'sun' ? null : C.rotate(m, unit(at.sun.map((x, i) => x - at[b.k][i])));
       g.globalAlpha = b.a ?? 1; if (!g.globalAlpha) continue;
-      if (b.k === 'sun') { uniSunBall(b.x, b.y, Math.max(0.6, b.r), at, m); drawSpots(b.x, b.y, b.r, at, m); } else if (b.k === 'earth') uniEarth(b.x, b.y, Math.max(0.6, b.r), light); else uniMoonBall(b.x, b.y, Math.max(0.6, b.r), light, at, m);
+      if (b.k === 'sun') { uniSunBall(b.x, b.y, Math.max(0.6, b.r), at, m); drawSpots(b.x, b.y, b.r, at, m); if (U.wx === 'sun') wxFlares(b.x, b.y, b.r, at, m); } else if (b.k === 'earth') { uniEarth(b.x, b.y, Math.max(0.6, b.r), light); if (U.wx === 'aurora' && C.auroraOk(S.aurora, S.cursor)) drawAurora(g, { cx: b.x, cy: b.y, R: b.r }, 0, false, false); } else uniMoonBall(b.x, b.y, Math.max(0.6, b.r), light, at, m);
       g.globalAlpha = 1; if (b.r > b.real * 1.02 && (b.a ?? 1)) grown = true;
     }
     stroke(false);
+    if (U.wx) wxFront(at, m, put, P);
     // 衛星。地球の陰になる物は出さない
     const e = P.earth;
     if (S.layers.sats && satsOn() && (e.a ?? 1) === 1 && e.real > 12 && e.real < 3 * W) { g.fillStyle = ON; g.globalAlpha = 0.9; for (const s of S.sats) { const p = C.satAt(s, S.cursor); if (!p) continue; const v = C.rotate(M, C.vec(p.lon, p.lat)), h = 1 + p.alt / C.R_EARTH; if (v[2] < 0 && Math.hypot(v[0], v[1]) * h < 1) continue; g.fillRect(e.x + v[0] * h * e.real - 1, e.y - v[1] * h * e.real - 1, 2, 2); } g.globalAlpha = 1; }
     g.font = `12px ${NUM}`; g.textAlign = 'left';
     U.spots = [];
+    if (U.wx) wxWords(seen.filter((b) => b.r < 60 && (b.a ?? 1) >= 0.5).map((b) => [b.x - b.r, b.y - 10, b.x + b.r + 12 + g.measureText(BODY[b.k].name).width, b.y + 10])); // 天体と、その名前の場所は空ける
     for (const b of seen) {
       if (b.a !== undefined && b.a < 0.5) continue;
       if (b.r < 60) { // 小さい天体に名前を添える。実際の縮尺では点より小さくなるので、丸で囲んで場所を示す
         if (b.r < 4) { g.strokeStyle = BODY[b.k].col; g.lineWidth = 1; g.globalAlpha = 0.8; g.beginPath(); g.arc(b.x, b.y, 9, 0, 7); g.stroke(); g.globalAlpha = 1; }
-        if (b.k !== 'moon' || apart > 30) { const x = b.x + Math.max(b.r, b.r < 4 ? 9 : 0) + 7, t = BODY[b.k].name; g.fillStyle = 'rgba(2,4,10,.6)'; g.fillRect(x - 3, b.y - 9, g.measureText(t).width + 6, 18); g.fillStyle = INK; g.fillText(t, x, b.y + 4); }
+        if ((b.k !== 'moon' || apart > 30) && !(U.wx === 'wind' && b.k === 'sun' && C.AU * U.px < 90)) { const x = b.x + Math.max(b.r, b.r < 4 ? 9 : 0) + 7, t = BODY[b.k].name; g.fillStyle = 'rgba(2,4,10,.6)'; g.fillRect(x - 3, b.y - 9, g.measureText(t).width + 6, 18); g.fillStyle = INK; g.fillText(t, x, b.y + 4); }
       }
       U.spots.push({ k: b.k, x: b.x, y: b.y, r: Math.max(16, b.r) });
     }
     for (const l of lines) if (l.name && l.a > 0.4 && GEO_R * U.px > 60) { const p = l.pts.reduce((a, b) => (b[1] > a[1] ? b : a)); if (p[1] < H - room.b - 60 && p[1] > 0) { g.fillStyle = ON; g.globalAlpha = 0.8; g.textAlign = 'center'; g.fillText(l.name, p[0], p[1] + 16); g.globalAlpha = 1; } }
     // 大きく寄せて、明るい面が説明の字の下に来たら、字の所を暗くする
-    if (main.r > uniFit() / 2) { const q = g.createLinearGradient(0, 0, 0, U.top + 24); q.addColorStop(0, 'rgba(2,4,10,.78)'); q.addColorStop(U.top / (U.top + 24), 'rgba(2,4,10,.7)'); q.addColorStop(1, 'rgba(2,4,10,0)'); g.fillStyle = q; g.fillRect(0, 0, W, U.top + 24); }
+    if (main.r > uniFit() / 2 || U.wx === 'shield' || (U.wx === 'wind' && C.AU * U.px > uniFit() * 0.44)) { const q = g.createLinearGradient(0, 0, 0, U.top + 24); q.addColorStop(0, 'rgba(2,4,10,.78)'); q.addColorStop(U.top / (U.top + 24), 'rgba(2,4,10,.7)'); q.addColorStop(1, 'rgba(2,4,10,0)'); g.fillStyle = q; g.fillRect(0, 0, W, U.top + 24); }
     // ものさし
     const goal = (wide() * 0.3) / U.px, ten = 10 ** Math.floor(Math.log10(goal)), len = [5, 2, 1].map((x) => x * ten).find((x) => x <= goal) || ten, w = len * U.px, y = H - U.base - 14, x1 = W - room.r - 66, light = C.lightTime(len), said = `${uniLen(len)}${light >= 0.1 ? `（光で${uniTime(light)}）` : ''}`, long = Math.max(w, g.measureText(said).width);
     U.rule = [x1 - long - 6, y - 24, x1 + 6, y + 5]; g.fillStyle = 'rgba(2,4,10,.6)'; g.fillRect(U.rule[0], U.rule[1], long + 12, 29);
@@ -3872,25 +4062,235 @@ if (typeof module !== 'undefined') module.exports = Skin;
   }
   function uniText() {
     if (!U.on) return;
-    const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; }, dm = C.moonDist(S.cursor), ds = C.sunDist(S.cursor), m = C.moon(S.cursor), o = sunPics[U.light], p = SUNS[U.light], lit = Math.round(m.lit * 100);
-    put('uni-name', BODY[U.body].name);
-    put('uni-now', U.body === 'moon' ? `地球から ${uniLen(dm)}（光で${uniTime(C.lightTime(dm))}）　地球から見て光っている所 ${lit}%　月齢 ${m.age.toFixed(1)}` : U.body === 'sun' ? `地球から ${uniLen(ds)}（光で${uniTime(C.lightTime(ds))}）　直径は地球の${Math.round(C.R_SUN / C.R_EARTH)}倍` : `月まで ${uniLen(dm)}（光で${uniTime(C.lightTime(dm))}）　太陽まで ${uniLen(ds)}（光で${uniTime(C.lightTime(ds))}）`);
+    const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; }, dm = C.moonDist(S.cursor), ds = C.sunDist(S.cursor), m = C.moon(S.cursor), o = sunPics[U.light], p = SUNS[U.light], lit = Math.round(m.lit * 100), wx = U.wx && wxSay();
+    put('uni-name', wx ? wx.name : BODY[U.body].name);
+    put('uni-now', wx ? wx.now : U.body === 'moon' ? `地球から ${uniLen(dm)}（光で${uniTime(C.lightTime(dm))}）　地球から見て光っている所 ${lit}%　月齢 ${m.age.toFixed(1)}` : U.body === 'sun' ? `地球から ${uniLen(ds)}（光で${uniTime(C.lightTime(ds))}）　直径は地球の${Math.round(C.R_SUN / C.R_EARTH)}倍` : `月まで ${uniLen(dm)}（光で${uniTime(C.lightTime(dm))}）　太陽まで ${uniLen(ds)}（光で${uniTime(C.lightTime(ds))}）`);
     document.body.classList.toggle('away', U.body !== 'earth');
     const sunny = sunTold();
-    put('uni-act', sunny ? sunSay() : '');
-    put('uni-size', (U.cut.length ? `手前の${U.cut.map((k) => BODY[k].name).join('と')}は省略。` : '') + (U.grown ? '小さすぎる天体は大きく描いています。位置と距離は実際の縮尺' : '大きさも距離も実際の縮尺'));
+    put('uni-act', wx ? wx.act : sunny ? sunSay() : '');
+    put('uni-size', wx ? (U.grown ? '小さすぎる天体は大きく描いています。位置と距離は実際の縮尺' : '') : (U.cut.length ? `手前の${U.cut.map((k) => BODY[k].name).join('と')}は省略。` : '') + (U.grown ? '小さすぎる天体は大きく描いています。位置と距離は実際の縮尺' : '大きさも距離も実際の縮尺'));
     const turned = sunny && !U.fly && !sunFront(), shown = sunny && sunNear() && !turned && o && o.cv;
-    put('uni-from', sunny ? (!sunNear() ? '太陽の写真は「いま」の1枚だけなので、離れた時刻では絵にしています' : turned ? '太陽の写真は地球の側から撮った1枚だけなので、この向きでは絵にしています。「太陽」を押すと写真に戻ります' : shown ? `${p.by}。${H - room.b < 500 ? '色は後づけ' : '地球の側から撮った1枚で、裏側は無し。色は後づけ'}。撮影（世界時）:` : o && o.bad ? '太陽の写真を取得できません。いまは絵です' : '太陽の写真を取得しています') : U.body === 'moon' ? (moonMap.cv ? '表面: NASA LRO の写真。光の当たり方は計算。地球にいつも同じ面を向ける形で、わずかなゆれは省いています' : Date.now() < moonMap.fail ? '月の写真を取得できません。いまは絵です' : '月の写真を取得しています') : '破線は計算した軌道');
+    put('uni-from', wx && wx.from ? wx.from : sunny ? (!sunNear() ? '太陽の写真は「いま」の1枚だけなので、離れた時刻では絵にしています' : turned ? '太陽の写真は地球の側から撮った1枚だけなので、この向きでは絵にしています。「太陽」を押すと写真に戻ります' : shown ? `${p.by}。${H - room.b < 500 ? '色は後づけ' : '地球の側から撮った1枚で、裏側は無し。色は後づけ'}。撮影（世界時）:` : o && o.bad ? '太陽の写真を取得できません。いまは絵です' : '太陽の写真を取得しています') : U.body === 'moon' ? (moonMap.cv ? '表面: NASA LRO の写真。光の当たり方は計算。地球にいつも同じ面を向ける形で、わずかなゆれは省いています' : Date.now() < moonMap.fail ? '月の写真を取得できません。いまは絵です' : '月の写真を取得しています') : '破線は計算した軌道');
     const st = $('uni-stamp'); st.hidden = !shown;
     if (shown && st.of !== o.stamp) { st.of = o.stamp; st.width = o.stamp.width; st.height = o.stamp.height; st.getContext('2d').drawImage(o.stamp, 0, 0); }
     $('uni-light').hidden = !sunny; for (const b of document.querySelectorAll('[data-light]')) b.setAttribute('aria-pressed', b.dataset.light === U.light);
     for (const b of document.querySelectorAll('[data-place]')) b.setAttribute('aria-pressed', !!U.fly && U.fly.k === b.dataset.place);
-    press('uni-big', U.big); press('uni-real', !U.big); uniBox();
+    press('uni-big', U.big); press('uni-real', !U.big); if (wx) wxChart(); uniBox();
   }
   for (const b of document.querySelectorAll('[data-place]')) b.onclick = () => uniGo(b.dataset.place);
   for (const b of document.querySelectorAll('[data-light]')) b.onclick = () => { U.light = b.dataset.light; uniSun(); uniText(); };
   $('uni-big').onclick = () => { U.big = true; uniText(); }; $('uni-real').onclick = () => { U.big = false; uniText(); };
-  $('b-uni').onclick = () => uni(true, U.on ? undefined : 'moonway'); $('uni-end').onclick = () => uni(false);
+  $('b-uni').onclick = () => { if (U.wx) { wxSet(null); uniGo('moonway'); } else uni(true, U.on ? undefined : 'moonway'); }; $('uni-end').onclick = () => uni(false);
+
+  // ---------- 宇宙天気（太陽 → 太陽風と CME → 磁気圏 → オーロラ） ----------
+  // 月と太陽の画面の中で、4つの眺めを順に巡る。U.wx: いまの眺め（sun・wind・shield・aurora。null なら宇宙天気ではない）
+  // 値は開いている間だけ取りに行く。got: 最後に届いた時刻　next: この時刻までは取りに行かない　keep: 届いてから使ってよい時間
+  const day8 = (d) => new Date(Date.now() + d * DAY).toISOString().slice(0, 10), DONKI = 'https://ccmc.gsfc.nasa.gov/DONKI/WS/get/';
+  const wxd = {
+    flares: { url: () => `${SWPC}json/goes/primary/xray-flares-7-day.json`, parse: C.parseFlares, every: 10, keep: 3 },
+    wind: { url: () => `${SWPC}products/geospace/propagated-solar-wind-1-hour.json`, parse: C.parseWind, every: 4, keep: 1 },
+    kp: { url: () => `${SWPC}products/noaa-planetary-k-index-forecast.json`, parse: C.parseKpAll, every: 30, keep: 12 },
+    cme: { url: () => `${DONKI}CME?startDate=${day8(-16)}&endDate=${day8(1)}`, parse: C.parseCmes, every: 30, keep: 12 },
+    spot: { url: () => `${DONKI}FLR?startDate=${day8(-8)}&endDate=${day8(1)}`, parse: C.parseFlareSpots, every: 30, keep: 12 },
+  };
+  for (const o of Object.values(wxd)) Object.assign(o, { v: null, got: 0, next: 0, busy: false });
+  function wxPull() {
+    if (document.hidden || !U.wx) return;
+    fetchAurora(); fetchSpace();
+    for (const o of Object.values(wxd)) {
+      if (o.busy || Date.now() < o.next) continue;
+      o.busy = true; o.next = Date.now() + o.every * MIN;
+      (async () => { try { o.v = o.parse(await getJson(o.url()), Date.now()); o.got = Date.now(); } catch { o.next = Date.now() + 2 * MIN; } o.busy = false; dirty = true; uniText(); })();
+    }
+  }
+  addEventListener('visibilitychange', wxPull);
+  const wxGot = (k) => (wxd[k].v && Date.now() - wxd[k].got < wxd[k].keep * C.HOUR ? wxd[k].v : null), wxNone = (k) => (wxd[k].busy || !wxd[k].next ? '取得しています' : '取得できません');
+  const wxNow = () => C.windNow(wxGot('wind'), S.cursor);
+  const wxFlow = () => (U.wx === 'wind' || U.wx === 'shield') && !still.matches; // 点を流すか
+  const wxKey = () => [Object.values(wxd).map((o) => o.got).join('.'), S.aurora && S.aurora.at, wxFlow() ? Math.floor(performance.now() / 50) : 0].join();
+  function wxSet(k) {
+    const turn = !U.wx !== !k; U.wx = k; if (k) document.body.dataset.scene = k; else delete document.body.dataset.scene;
+    $('wx-steps').hidden = !k; $('wx-chart').hidden = !k; press('b-wx', !!k); press('b-uni', U.on && !k);
+    for (const b of $('wx-steps').children) b.setAttribute('aria-pressed', b.dataset.wx === k);
+    if (turn) resize(true); // 横向きのスマホでは左右の欄を出し入れするので、空きを測り直す
+  }
+  function wxGo(k) { if (!U.on) uni(true); wxSet(k); wxPull(); uniGo(k); }
+  // 地球に届くと計算された CME のうち、まだ着いていないか、着いてから半日以内の物
+  const wxHits = () => (wxGot('cme') || []).filter((c) => c.hit && c.from <= S.cursor && c.hit.time > S.cursor - 12 * C.HOUR).sort((a, b) => a.hit.time - b.hit.time);
+  const wxLive = (c) => { const r = C.cmeFront(c, S.cursor); return r > C.R_SUN && r < 1.35 * C.AU ? r : 0; };
+  const kpNow = () => { const l = wxGot('kp'), o = l && l.findLast((q) => q.time <= S.cursor); return o && S.cursor - o.time < 3 * C.HOUR ? o : null; };
+  // 説明。測った値 → 地球への影響 → どこまでが観測で、どこからが計算か
+  function wxSay() {
+    const w = wxNow(), fl = wxGot('flares'), past = fl && fl.filter((o) => o.time <= S.cursor), kp = kpNow(), small = {}, hm = (t) => fmt(t).split(' ')[1], pole = (v) => (Math.abs(v) < 0.5 ? 'ほぼ0' : `${v < 0 ? '南' : '北'}向き ${Math.abs(v).toFixed(1)}nT`);
+    const from = wxd.flares.got - 7 * DAY, span = S.live ? 'この7日の' : `${fmt(from)} からの`, old = !S.live ? '太陽風は、いまの値しか取っていません' : wxGot('wind') ? '太陽風の新しい値が届いていません' : null, top = past && past.reduce((a, o) => (!a || C.flareFlux(o.cls) > C.flareFlux(a.cls) ? o : a), null), last = past && past[past.length - 1];
+    small.sun = last && S.cursor - last.time < DAY ? last.cls : past && S.cursor - from > DAY ? '静か' : '－'; small.wind = w ? `${Math.round(w.v)}km/s` : '－'; small.shield = w ? `磁場 ${Math.abs(w.bz) < 0.5 ? 'ほぼ0' : w.bz < 0 ? '南' : '北'}` : '－'; small.aurora = kp ? `Kp ${kp.kp.toFixed(1)}` : '－';
+    for (const b of $('wx-steps').children) { const t = b.lastElementChild; if (t.textContent !== small[b.dataset.wx]) t.textContent = small[b.dataset.wx]; }
+    if (U.wx === 'sun') {
+      const f = S.flare && S.live && Date.now() - S.flare.time < C.HOUR ? `いまの X線 ${S.flare.now}　` : '';
+      return { name: '太陽の爆発（フレア）', now: `${f}${!past ? `フレアは${wxNone('flares')}` : last ? `直近のフレア ${last.cls}（${fmt(last.time)}）　${span}最大 ${top.cls}（${fmt(top.time)}）` : `${span}フレアはありません`}`,
+        act: `フレアの光と X線は ${uniTime(C.lightTime(C.sunDist(S.cursor)))}で届き、M 以上だと昼の側で短波の通信が乱れることがある。${sunSay()}` };
+    }
+    if (U.wx === 'wind') {
+      const l = wxGot('cme'), fly = l && l.filter(wxLive), hit = wxHits();
+      return { name: '太陽風と CME（ガスのかたまり）', now: `${w ? `太陽風 ${Math.round(w.v)}km/s（${hm(w.time)} 測定。この速さなら太陽から約${(C.sunDist(S.cursor) / w.v / 86400).toFixed(1)}日）` : old || `太陽風は${wxNone('wind')}`}　${l ? `飛んでいる CME ${fly.length}個${fly.some((c) => c.lon === null) ? `（向きの分からない${fly.filter((c) => c.lon === null).length}個は描いていない）` : ''}` : `CME は${wxNone('cme')}`}`,
+        act: !l ? '' : hit.length ? hit.slice(0, 2).map((c) => `${fmt(c.from)} に出た CME が、${fmt(c.hit.time)} ごろ地球に${c.hit.side ? 'かすめて' : ''}届く計算${c.hit.mild ? '、影響は小さい見込み' : ''}${c.hit.kp ? `（Kp ${c.hit.kp[0] === c.hit.kp[1] ? c.hit.kp[0] : `${c.hit.kp[0]}〜${c.hit.kp[1]}`}）` : ''}`).join('。') + (hit.length > 2 ? `。ほか${hit.length - 2}個` : '') : `地球に届く計算の CME は、${S.live ? 'いま' : 'この時刻には'}ありません`,
+        from: 'オレンジは地球に届く計算のもの。CME のデータ: NASA CCMC DONKI（研究用で、公式の予報ではない）。形と進み方、青いらせん（磁力線）はモデル。流れる点は演出' };
+    }
+    if (U.wx === 'shield') {
+      const q = w && C.magnetopause(w.bz, w.p);
+      return { name: '磁気圏（地球の磁石の守り）', now: w ? `太陽風 ${Math.round(w.v)}km/s・${w.n.toFixed(1)}個/cm³・磁場 ${pole(w.bz)}（${hm(w.time)} 測定${Number.isFinite(w.at) ? `、地球に着くのは ${hm(w.at)} ごろ` : ''}）` : old || `太陽風は${wxNone('wind')}`,
+        act: q ? `太陽の側の境目は、地球の中心から約${uniLen(q.r0 * C.R_EARTH)}（地球の半径の${q.r0.toFixed(1)}倍）。${w.bz <= -5 ? '磁場が強く南を向き、太陽風のエネルギーが入りやすい' : w.bz < -0.5 ? '磁場は弱く南向きで、太陽風のエネルギーが少し入る' : '磁場が南を向いていないので、太陽風のエネルギーは入りにくい'}` : '境目の形は、太陽風の値が無いので描いていません',
+        from: '破線はモデル（境目と衝撃波は測った太陽風から計算。磁力線は、風に押された変形を入れていない）。緑は、根もとがオーロラの出るあたりに届く線。流れる点は演出' };
+    }
+    const a = C.auroraOk(S.aurora, S.cursor) ? S.aurora : null, l = wxGot('kp'), next = l && S.live ? l.filter((o) => !o.seen && o.time > S.cursor) : [], most = next.length ? Math.max(...next.map((o) => o.kp)) : null, g = kp ? C.stormOf(kp.kp) : 0;
+    if (a && a.edge === undefined) a.edge = C.auroraEdge(a);
+    const edge = a && a.edge;
+    return { name: 'オーロラと磁気嵐', now: `${kp ? `地磁気の乱れ Kp ${kp.kp.toFixed(1)}（${kp.rough ? '速報の推定・' : kp.seen ? '' : '予測・'}${new Date(kp.time).getHours()}〜${new Date(kp.time + 3 * C.HOUR).getHours()}時）${g ? `　磁気嵐 G${g}` : '　磁気嵐ではない'}` : `地磁気の乱れは${l ? 'この時刻の値がありません' : wxNone('kp')}`}${most !== null ? `　この先の予測（${fmt(next[next.length - 1].time + 3 * C.HOUR)} まで）の最大 Kp ${most.toFixed(1)}${C.stormOf(most) ? `（G${C.stormOf(most)}）` : ''}` : ''}`,
+      act: a ? `オーロラが見える確率が${C.AURORA_MIN}%以上の所: ${[edge[0] && `北は緯度${edge[0]}度から`, edge[1] && `南は緯度${edge[1]}度から`].filter(Boolean).join('、') || 'ありません'}。Kp が上がるほど、低い緯度まで広がる` : S.live ? `オーロラの予測は${S.auroraBusy ? '取得しています' : '取得できません'}` : 'オーロラの予測は、いまの分だけです',
+      from: a ? `緑の帯は NOAA の予測（${fmt(a.at)}）で、観測ではない。空が暗く晴れていることが必要` : 'Kp は NOAA の観測と予測' };
+  }
+  // 小さなグラフ。太陽: フレア7日　磁気圏: 磁場の南北1時間　オーロラ: Kp の観測と予測
+  let chartKey = '';
+  function wxChart() {
+    const cv = $('wx-chart'), k = U.wx, data = { sun: 'flares', shield: 'wind', aurora: 'kp' }[k], l = data && wxGot(data), none = !l || (k === 'shield' && !wxNow());
+    if (cv.hidden !== none) cv.hidden = none;
+    if (none) return;
+    const w = cv.clientWidth, h = cv.clientHeight, key = [k, w, h, dpr, wxd[data].got, Math.floor(S.cursor / (5 * MIN))].join();
+    if (!w || key === chartKey) return; // 背の低い窓では、グラフを出さない
+    chartKey = key; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    const c = cv.getContext('2d'), left = 30, base = h - 13, high = base - 4, day = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.font = `10px ${NUM}`; c.lineWidth = 1;
+    const rule = (y, t, col = LINE) => { c.strokeStyle = col; c.beginPath(); c.moveTo(left, y); c.lineTo(w, y); c.stroke(); c.fillStyle = DIM; c.textAlign = 'right'; c.fillText(t, left - 5, y + 3.5); };
+    const days = (a, x) => { c.fillStyle = DIM; c.textAlign = 'left'; const d = new Date(a); d.setHours(24, 0, 0, 0); for (let t = +d; x(t) < w - 24; t += DAY) { c.fillText(day(t), x(t) + 2, h - 2); c.fillStyle = LINE; c.fillRect(x(t), 4, 1, base - 4); c.fillStyle = DIM; } };
+    if (k === 'sun') {
+      const a = S.cursor - 7 * DAY, x = (t) => left + ((t - a) / (7 * DAY)) * (w - left - 4), y = (f) => base - C.clamp((Math.log10(f) + 7) / 3.3, 0, 1) * high, seen = l.filter((o) => o.time <= S.cursor && o.time >= a), span7 = S.live ? 'この7日の' : `${fmt(wxd.flares.got - 7 * DAY)} からの`;
+      const x0 = Math.min(w - 4, x(wxd.flares.got - 7 * DAY)); if (x0 > left + 3) { c.save(); c.beginPath(); c.rect(left, 4, x0 - left, base - 4); c.clip(); c.strokeStyle = '#3a4656'; for (let i = left - base; i < x0; i += 7) { c.beginPath(); c.moveTo(i, base); c.lineTo(i + base, 0); c.stroke(); } c.restore(); } // 手元に無い日は斜線
+      for (const [n, f] of [['C', 1e-6], ['M', 1e-5], ['X', 1e-4]]) rule(y(f), n); days(a, x);
+      for (const o of seen) { const f = C.flareFlux(o.cls); c.fillStyle = f >= 1e-4 ? ALERT : f >= 1e-5 ? '#ff9d5c' : f >= 1e-6 ? AMBER : DIM; c.fillRect(x(o.time) - 1, y(f), 2, Math.max(1, base - y(f))); }
+      cv.setAttribute('aria-label', `${span7}フレア${seen.length}回の強さ`);
+    } else if (k === 'shield') {
+      const r = l.filter((o) => o.time <= S.cursor), b = r[r.length - 1].time, a = b - C.HOUR, x = (t) => left + ((t - a) / C.HOUR) * (w - left - 4), big = Math.max(5, ...r.map((o) => Math.abs(o.bz))), mid = 4 + high / 2, y = (v) => mid - (v / big) * (high / 2);
+      rule(y(0), '0'); c.textAlign = 'right'; c.fillText('北', left - 5, y(big) + 8); c.fillText('南', left - 5, y(-big));
+      for (const o of r) { c.fillStyle = o.bz < 0 ? '#ff9d5c' : ON; c.fillRect(x(o.time) - 1, Math.min(y(0), y(o.bz)), 2, Math.max(1, Math.abs(y(o.bz) - y(0)))); }
+      c.fillStyle = DIM; c.textAlign = 'left'; c.fillText(fmt(a).split(' ')[1], left, h - 2); c.textAlign = 'right'; c.fillText(`${fmt(b).split(' ')[1]}　磁場の南北（最大 ${big.toFixed(0)}nT）`, w, h - 2);
+      cv.setAttribute('aria-label', 'この1時間の、太陽風の磁場の南北の強さ');
+    } else {
+      const a = l[0].time, b = l[l.length - 1].time + 3 * C.HOUR, x = (t) => left + ((t - a) / (b - a)) * (w - left - 4), y = (v) => base - (v / 9) * high, wide1 = Math.max(1.5, x(a + 3 * C.HOUR) - x(a) - 1);
+      rule(y(5), 'Kp5', '#6b4a2a'); days(a, x);
+      for (const o of l) { const top = y(o.kp), tall1 = Math.max(1, base - top); c.fillStyle = c.strokeStyle = C.stormOf(o.kp) ? '#ff9d5c' : '#4ade80'; if (o.seen) c.fillRect(x(o.time), top, wide1, tall1); else { c.globalAlpha = 0.35; c.fillRect(x(o.time), top, wide1, tall1); c.globalAlpha = 1; c.fillRect(x(o.time), top, wide1, 1); } }
+      c.fillStyle = INK; c.fillRect(x(S.cursor), 2, 1, base - 2); c.textAlign = 'right'; c.fillStyle = DIM; c.fillText('薄い色は予測', w, 9);
+      cv.setAttribute('aria-label', '地磁気の乱れ Kp の、これまでの観測と、この先の予測');
+    }
+  }
+  // 太陽の面の、この2日のフレアの起きた所
+  function wxFlares(x, y, r, at, m) {
+    const l = r > 45 ? (wxGot('spot') || []).filter((o) => o.time <= S.cursor && S.cursor - o.time < 2 * DAY) : [];
+    if (!l.length) return;
+    const now = C.sunFace(S.cursor), e = unit(at.sun.map((v) => -v)), az = POLE.sun, ax = unit(e.map((v, i) => v - az[i] * C.dot(e, az))), ay = cross(az, ax), used = U.marks.map((o) => o.box).filter(Boolean);
+    g.font = `12px ${NUM}`; g.textAlign = 'left';
+    for (const o of l.slice(-6)) {
+      const q = C.vec(C.wrap(o.lon + C.sunFace(o.time).lon - now.lon), o.lat), p = C.rotate(m, ax.map((v, i) => v * q[0] + ay[i] * q[1] + az[i] * q[2])); // 起きた所は、自転といっしょに西へ動く
+      if (p[2] < 0.05) continue;
+      const px = x + p[0] * r, py = y - p[1] * r;
+      g.lineCap = 'round'; for (const [col, wd] of [['#0a0e14', 4], ['#ffb347', 2]]) { g.strokeStyle = col; g.lineWidth = wd; g.beginPath(); for (let i = 0; i < 8; i++) { const t = (i * Math.PI) / 4; g.moveTo(px + Math.cos(t) * 5, py + Math.sin(t) * 5); g.lineTo(px + Math.cos(t) * 11, py + Math.sin(t) * 11); } g.stroke(); }
+      const t = `フレア ${o.cls}`, w = g.measureText(t).width + 6, b = [[px + 14, py - 9], [px - 14 - w, py - 9], [px - w / 2, py + 14], [px - w / 2, py - 32]].map(([a, d]) => [a, d, a + w, d + 18]).find((q1) => !used.some((q2) => q1[0] < q2[2] && q1[2] > q2[0] && q1[1] < q2[3] && q1[3] > q2[1]));
+      if (b) { used.push(b); g.fillStyle = 'rgba(2,4,10,.62)'; g.fillRect(b[0], b[1], w, 18); g.fillStyle = '#ffcf8f'; g.fillText(t, b[0] + 3, b[1] + 13); }
+    }
+    g.lineCap = 'butt';
+  }
+  // 点の集まりを囲む、いちばん外の線
+  function hull(p) {
+    p = [...p].sort((a, b) => a[0] - b[0] || a[1] - b[1]); const side = (l) => { const o = []; for (const q of l) { while (o.length > 1 && (o[o.length - 1][0] - o[o.length - 2][0]) * (q[1] - o[o.length - 2][1]) - (o[o.length - 1][1] - o[o.length - 2][1]) * (q[0] - o[o.length - 2][0]) <= 0) o.pop(); o.push(q); } o.pop(); return o; };
+    return [...side(p), ...side(p.reverse())];
+  }
+  const wxTrace = (p, close) => { g.beginPath(); p.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); if (close) g.closePath(); };
+  let words = []; // 図の中に書く名前 [字, x, y, 色]。天体を描き終えてから、まとめて書く
+  function wxWords(used) {
+    g.font = `12px ${NUM}`; g.textAlign = 'center';
+    const hit = (b) => b[0] < room.l || b[2] > W - room.r || b[1] < U.top || b[3] > H - U.base - 44 || used.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]);
+    for (const [t, x, y, col] of words) { // 重なるときは上下へずらし、置ける所が無ければ書かない
+      const w = g.measureText(t).width + 8, d = [0, -20, 20, -40, 40].find((o) => !hit([x - w / 2, y - 9 + o, x + w / 2, y + 9 + o]));
+      if (d === undefined) continue;
+      used.push([x - w / 2, y - 9 + d, x + w / 2, y + 9 + d]); g.fillStyle = 'rgba(2,4,10,.6)'; g.fillRect(x - w / 2, y - 9 + d, w, 18); g.fillStyle = col; g.fillText(t, x, y + 4 + d);
+    }
+    U.used = used; g.textAlign = 'left';
+  }
+  const cmeWay = new Map(); // CME の進む向き（星に対する向き）。地球の向きは、太陽から21.5半径を通った時刻のもの
+  function cmeDir(c) {
+    if (!cmeWay.has(c.id + c.t0)) { const e = unit(C.heaven(c.t0).sun.map((v) => -v)), z = POLE.sun, x = unit(e.map((v, i) => v - z[i] * C.dot(e, z))), y = cross(z, x), q = C.vec(c.lon, c.lat); cmeWay.set(c.id + c.t0, x.map((v, i) => v * q[0] + y[i] * q[1] + z[i] * q[2])); }
+    return cmeWay.get(c.id + c.t0);
+  }
+  function wxBack(at, m, put, P) {
+    words = []; const t = performance.now() / 1000, w = wxNow();
+    if (U.wx === 'wind' && C.AU * U.px > 20 && C.AU * U.px < 6 * W) {
+      const n = POLE.moon, ex = unit([1, 0, 0].map((v, i) => v - n[i] * n[0])), ey = cross(n, ex), on = (deg, km) => put(ex.map((v, i) => at.sun[i] + (v * Math.cos(deg * C.D) + ey[i] * Math.sin(deg * C.D)) * km)), spin = (S.cursor / (25.38 * DAY)) % 1 * 360, v = w ? w.v : 400;
+      // 太陽風が運ぶ磁力線。公転の面の上だけに描く
+      g.setLineDash([5, 5]); g.lineWidth = 1; g.strokeStyle = '#6aa9d8'; g.globalAlpha = 0.45;
+      for (let k = 0; k < 8; k++) { wxTrace(Array.from({ length: 61 }, (_, i) => { const r = 0.02 * C.AU + (i / 60) * 1.25 * C.AU; return on(spin + k * 45 - C.spiral(r, v), r); })); g.stroke(); }
+      g.setLineDash([]);
+      if (wxFlow()) { g.fillStyle = '#ffe9bd'; for (let i = 0; i < 170; i++) { const u = (i * 0.56984 + t * 0.035) % 1, p = on(((i * 0.75488) % 1) * 360, (0.04 + u * 1.2) * C.AU); g.globalAlpha = 0.5 * Math.min(1, 6 * u, 5 * (1 - u)); g.fillRect(p[0] - 0.8, p[1] - 0.8, 1.6, 1.6); } }
+      // CME。球の一部の形の先頭（円すいモデル）。輪かくは、その立体を画面に写した外側の線
+      const hits = wxHits(), all = (wxGot('cme') || []).filter((c) => c.lon !== null && wxLive(c)).sort((a, b) => hits.includes(a) - hits.includes(b));
+      for (const c of all) {
+        const r = wxLive(c), d = cmeDir(c), a = unit(cross(d, Math.abs(d[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0])), b = cross(d, a), hot = hits.includes(c), S0 = P.sun, pt = (h, k) => put(d.map((v1, i) => at.sun[i] + r * (v1 * Math.cos(h) + (a[i] * Math.cos(k) + b[i] * Math.sin(k)) * Math.sin(h))));
+        const ring = [[S0.x, S0.y]], big = c.half * C.D; for (let i = 0; i < 28; i++) ring.push(pt(big, (i / 28) * 2 * Math.PI)); for (const f of [0.35, 0.7]) for (let i = 0; i < 12; i++) ring.push(pt(big * f, (i / 12) * 2 * Math.PI)); const tip = pt(0, 0); ring.push(tip);
+        const out = hull(ring), far = Math.max(8, ...ring.map((q) => Math.hypot(q[0] - S0.x, q[1] - S0.y))), rgb = hot ? '255,140,70' : '150,165,185', q = g.createRadialGradient(S0.x, S0.y, 0, S0.x, S0.y, far);
+        q.addColorStop(0, `rgba(${rgb},0)`); q.addColorStop(0.55, `rgba(${rgb},${hot ? 0.06 : 0.015})`); q.addColorStop(1, `rgba(${rgb},${hot ? 0.42 : 0.12})`);
+        g.globalAlpha = 1; g.fillStyle = q; wxTrace(out, true); g.fill(); g.setLineDash([4, 4]); g.strokeStyle = `rgba(${rgb},${hot ? 0.95 : 0.45})`; g.lineWidth = hot ? 1.4 : 0.8; g.stroke(); g.setLineDash([]);
+        if (hot) words.push([`地球に${c.hit.side ? 'かすめる' : '着く'}計算 ${fmt(c.hit.time)}`, tip[0], tip[1] - 16, '#ffb98a']);
+      }
+      g.globalAlpha = 1;
+    }
+    if (U.wx === 'shield' && C.R_EARTH * U.px > 0.8 && C.R_EARTH * U.px < 200) {
+      const s = unit(at.sun), e = P.earth, side = cross(m.slice(6), s), l = Math.hypot(...side), a = l > 0.05 ? side.map((v) => v / l) : unit(cross([0, 0, 1], s)), b = cross(s, a), R = C.R_EARTH, to = (x, h, k) => put(s.map((v, i) => (v * x + (a[i] * Math.cos(k) + b[i] * Math.sin(k)) * h) * R));
+      U.lines = wxField(s, w, put);
+      if (w) {
+        const mp = C.magnetopause(w.bz, w.p), bs = C.bowShock(w.p), TAIL = -34;
+        const edge = (f, k) => { const o = []; for (let i = 0; i <= 170; i++) { const th = i * C.D, r = f(th), x = r * Math.cos(th); if (x < TAIL) break; o.push(to(x, r * Math.sin(th), k)); } return o; };
+        for (const [f, col, fill] of [[bs.at, '#ffd59a', 'rgba(255,200,130,'], [mp.at, '#8fd3ff', 'rgba(90,160,255,']]) {
+          const up = edge(f, 0), low = edge(f, Math.PI), q = g.createLinearGradient(up[0][0], up[0][1], ...to(TAIL, 0, 0).slice(0, 2)); q.addColorStop(0, `${fill}.17)`); q.addColorStop(1, `${fill}0)`);
+          g.fillStyle = q; wxTrace([...low.reverse(), ...up], true); g.fill();
+          g.setLineDash([6, 5]); g.strokeStyle = col; g.lineWidth = 1.5; g.globalAlpha = 0.9; wxTrace([...low, ...up]); g.stroke(); // 向きによって外側に見える断面
+          g.globalAlpha = 0.2; g.lineWidth = 1; for (const k of [0.25, 0.75, 1.25, 1.75]) { wxTrace(edge(f, k * Math.PI)); g.stroke(); } // 立体に見せる線
+          g.setLineDash([]); g.globalAlpha = 1;
+        }
+        const at1 = (f, deg, k) => { const th = deg * C.D, r = f(th); return to(r * Math.cos(th), r * Math.sin(th), k); }, lower = at1(mp.at, 95, 0)[1] > at1(mp.at, 95, Math.PI)[1] ? 0 : Math.PI, p1 = at1(mp.at, 100, lower), p2 = at1(bs.at, 62, lower), p3 = to(-24, 0, 0);
+        words.push(['磁気圏の境目', p1[0], p1[1] + 14, '#8fd3ff'], ['衝撃波', p2[0] - 26, p2[1] + 12, '#ffd59a'], ['磁気圏の尾 →', p3[0], p3[1], '#8fd3ff'], ['← 太陽', ...to(bs.r0 + 7, 0, 0).slice(0, 2), '#ffe9bd']);
+        // 太陽風の粒。境目をよけて流れるように見せる
+        if (wxFlow()) {
+          g.fillStyle = '#ffe9bd';
+          const wide1 = []; for (let i = 0; i <= 175; i++) { const r = mp.at(i * C.D); wide1.push([r * Math.cos(i * C.D), r * Math.sin(i * C.D)]); }
+          for (let i = 0; i < 260; i++) {
+            const u = (i * 0.81917 + t * 0.06) % 1, x = 32 - u * 66, h0 = 24 * Math.sqrt((i * 0.67104) % 1), k = ((i * 0.5497) % 1) * 2 * Math.PI; let h1 = 0;
+            if (x < mp.r0) { const j = wide1.findIndex((q) => q[0] <= x); h1 = j > 0 ? wide1[j][1] : 0; }
+            const p = to(x, Math.hypot(h0, h1 * 1.04), k); g.globalAlpha = 0.6 * Math.min(1, 7 * u, 5 * (1 - u)); g.fillRect(p[0] - 0.8, p[1] - 0.8, 1.6, 1.6);
+          }
+          g.globalAlpha = 1;
+        }
+        // 太陽風の磁場の南北。長さは強さ（10nT で頭打ち）
+        if (Math.abs(w.bz) >= 0.5) {
+          const pole = C.vec(C.POLE_N[0] + C.gmst(S.cursor), C.POLE_N[1]), z = unit(pole.map((v, i) => v - s[i] * C.dot(pole, s))), len = Math.sign(w.bz) * (2 + 0.5 * Math.min(10, Math.abs(w.bz))), o = s.map((v) => v * (bs.r0 + 4)), p = put(o.map((v, i) => (v - z[i] * len) * R)), q = put(o.map((v, i) => (v + z[i] * len) * R)), d = Math.atan2(q[1] - p[1], q[0] - p[0]);
+          g.strokeStyle = g.fillStyle = w.bz < 0 ? '#ff9d5c' : '#8fd3ff'; g.lineWidth = 2; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); g.beginPath(); g.moveTo(q[0] + Math.cos(d) * 5, q[1] + Math.sin(d) * 5); for (const f of [2.5, -2.5]) g.lineTo(q[0] + Math.cos(d + f) * 7, q[1] + Math.sin(d + f) * 7); g.fill();
+          const y = Math.max(p[1], q[1]) + 16; words.unshift([`磁場 ${w.bz < 0 ? '南' : '北'}向き`, (p[0] + q[0]) / 2, y, w.bz < 0 ? '#ffb98a' : '#8fd3ff']);
+        }
+      }
+      wxLines(true, e.z);
+    }
+  }
+  // 地球の磁石の磁力線。境目からはみ出す線は描かない
+  function wxField(s, w, put) {
+    const z = C.vec(C.POLE_N[0] + C.gmst(S.cursor), C.POLE_N[1]), x = unit(s.map((v, i) => v - z[i] * C.dot(s, z))), y = cross(z, x), mp = w && C.magnetopause(w.bz, w.p), out = [];
+    for (const l of [2, 3, 4.5, 6.6, 9]) for (let k = 0; k < 8; k++) {
+      const p = C.fieldLine(l, k * 45).map((q) => x.map((v, i) => v * q[0] + y[i] * q[1] + z[i] * q[2]));
+      if (mp && p.some((q) => { const r = Math.hypot(...q); return r > 0.97 * mp.at(Math.acos(C.clamp(C.dot(q, s) / r, -1, 1))); })) continue;
+      out.push({ col: l > 6 ? '#4ade80' : '#9db4ff', pts: p.map((q) => put(q.map((v) => v * C.R_EARTH))) });
+    }
+    return out;
+  }
+  function wxLines(back, z) { g.setLineDash([3, 3]); g.lineWidth = 1; for (const l of U.lines) { g.strokeStyle = l.col; g.globalAlpha = back ? 0.35 : 0.75; uniPath(l.pts, back, z); } g.setLineDash([]); g.globalAlpha = 1; }
+  function wxFront(at, m, put, P) { if (U.wx === 'shield' && C.R_EARTH * U.px > 0.8 && C.R_EARTH * U.px < 200) wxLines(false, P.earth.z); }
+  for (const b of $('wx-steps').children) b.onclick = () => wxGo(b.dataset.wx);
+  $('b-wx').onclick = () => { if (!U.wx) wxGo('sun'); };
 
   // ---------- 見上げる空（地上の1点から見た空） ----------
   // at: 立っている所　t: 見ている時刻（帯の時刻 S.cursor とは別。先の日付も選べる）　live: いまを追う　az・alt・fov: 見ている向きと広さ
@@ -4183,7 +4583,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
     if (now - half > 400) { half = now; picTick(); if (F.on) { freeText(); freeBox(); } uniText(); } // 衛星は1秒で数km動く
     const txt = fmt(S.cursor);
     if (txt !== clock) { clock = txt; $('clock').textContent = txt; }
-    if (now - minute > 30000) { minute = now; feedText(); if (S.live) refresh(true); if (S.pick) wantAir(); askTide(); camSay(); askCam(); }
+    if (now - minute > 30000) { minute = now; feedText(); if (U.wx) wxPull(); if (S.live) refresh(true); if (S.pick) wantAir(); askTide(); camSay(); askCam(); }
   }
   const kept = load('layers'), open = load('genres');
   if (kept && typeof kept === 'object') for (const k of Object.keys(S.layers)) if (typeof kept[k] === 'boolean') S.layers[k] = kept[k];
@@ -4207,7 +4607,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
   space(); setInterval(space, 300000); addEventListener('visibilitychange', space);
   openView(); addEventListener('hashchange', openView);
   requestAnimationFrame(frame);
-  window.KIYO = { K, sky, skyTo, skyTonight, skyFace, skyNow, skyHit, drawSky, U, uni, uniGo, uniZoom, uniSpots, spots, moonMap, sunPics, room: () => room, clouds: () => clouds, F, free, freeTo, freeView, freeAim, projectSat, lens, lit: () => lit, pull, S, drawBase, unproject, project: (lon, lat) => project(C.vec(lon, lat), geo()), limitFlat, select, timeTo, fetchEvents, setPic, got, POINTS, tides, tideNow, CAM, askCam, airNow, D, ice, past, vegOn, deepMore, SAYS, deep, deepTo, deepPlay, drawDeep, viewLink, openView, tminus, geo, sun: () => sun, tilesSeen, shot: picShot, tiles, skin: () => skin, setSkin: (v) => { const o = skin; skin = v; dirty = true; return o; }, marks: () => marks }; // 試験用
+  window.KIYO = { wxd, wxGo, wxPull, wxNow, K, sky, skyTo, skyTonight, skyFace, skyNow, skyHit, drawSky, U, uni, uniGo, uniZoom, uniSpots, spots, moonMap, sunPics, room: () => room, clouds: () => clouds, F, free, freeTo, freeView, freeAim, projectSat, lens, lit: () => lit, pull, S, drawBase, unproject, project: (lon, lat) => project(C.vec(lon, lat), geo()), limitFlat, select, timeTo, fetchEvents, setPic, got, POINTS, tides, tideNow, CAM, askCam, airNow, D, ice, past, vegOn, deepMore, SAYS, deep, deepTo, deepPlay, drawDeep, viewLink, openView, tminus, geo, sun: () => sun, tilesSeen, shot: picShot, tiles, skin: () => skin, setSkin: (v) => { const o = skin; skin = v; dirty = true; return o; }, marks: () => marks }; // 試験用
 })();
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* 無くても動く */ });</script>
