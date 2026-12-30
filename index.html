@@ -265,7 +265,7 @@ body.fold.tips :is(.zoom,#sky-note,#sky-about),body.fold.tips #sky .seg:has(#sky
       <p class="hint">ライブカメラ: NASA と米国地質調査所（USGS）の YouTube の配信、気象庁ホームページの監視カメラ画像、<a href="https://www.eso.org/public/outreach/webcams/" target="_blank" rel="noopener">ESO</a>（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a>）、米国立公園局（NPS）。写真はカメラを選ぶと配信元から直接読みます（米国立公園局には、クッキーが送られることがあります）。それぞれの機関が、このアプリを勧めているわけではありません</p>
       <p class="hint">「映像を読み込む」を押すと、YouTube につながり、Google に接続の情報が送られます（<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube 利用規約</a>・<a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener">Google プライバシーポリシー</a>）</p>
       <p class="hint">星: <a href="https://github.com/ofrohn/d3-celestial" target="_blank" rel="noopener">d3-celestial</a>（BSD-3-Clause, Copyright (c) 2015, Olaf Frohn）。5.5等までの本物の位置。明るさは見やすく強めている</p>
-      <p class="hint">見上げる空: 星・星座線・天の川も <a href="https://github.com/ofrohn/d3-celestial" target="_blank" rel="noopener">d3-celestial</a> のデータ。惑星は <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener">NASA/JPL の軌道の近似値</a>から計算。「現在地」は端末の中だけで使い、どこへも送りません</p>
+      <p class="hint">見上げる空: 星・星座線・天の川も <a href="https://github.com/ofrohn/d3-celestial" target="_blank" rel="noopener">d3-celestial</a> のデータ。惑星は <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener">NASA/JPL の軌道の近似値</a>から計算。流星群の時期・放射点・数は <a href="https://www.imo.net/" target="_blank" rel="noopener">国際流星機構（IMO）</a>の 2027 Meteor Shower Calendar、数の増え方と減り方は Jenniskens（1994）の値から、このアプリが計算した目安。「現在地」は端末の中だけで使い、どこへも送りません</p>
       <p class="hint">「地球の姿」の雲: NASA の前日の衛星写真（VIIRS）から、白い所を取り出したもの。雪・氷・海の照り返しが混ざることがあり、冬の極の近くは写っていない。海の照り返しと、地球のふちの大気の光は、太陽の位置から描いた演出で、観測ではない</p>
       <p class="hint">月の表面: NASA/GSFC/Arizona State University（LRO WAC、NASA Moon Trek の配信）。太陽の写真: NASA SDO/HMI、NOAA GOES SUVI。黒点群: NOAA SWPC（どれも NOAA SWPC の配信）。太陽の写真は地球の側から撮った1枚で、裏側は写らず、色は後からつけたもの。月・太陽の位置と軌道は、このアプリの計算</p>
       <p class="hint">宇宙天気: フレア・太陽風・Kp は NOAA SWPC。CME とフレアの位置は <a href="https://ccmc.gsfc.nasa.gov/tools/DONKI/" target="_blank" rel="noopener">NASA CCMC の DONKI</a>（研究用で、公式の予報は NOAA SWPC）。磁気圏の境目は Shue ほか（1998）、衝撃波は Jelínek ほか（2012）、磁力線は IGRF-14 の双極子、CME の進み方は Vršnak ほか（2013）の式で、このアプリが計算したモデル</p>
@@ -1469,6 +1469,34 @@ const Core = (() => {
   // [名前, 赤経, 赤緯, 濃さの順, 要る高さ]
   const MILKY = [['天の川（いて座のあたり。いちばん濃い所）', 270, -28, 3, 12], ['天の川（りゅうこつ座から南十字のあたり）', 165, -60, 2.5, 20], ['天の川（はくちょう座のあたり）', 305, 38, 2, 25], ['冬の淡い天の川（オリオン座の東）', 97, 2, 1, 30]];
   const TIP_SATS = [25544, 48274], TIP_DAYS = 3; // ISS と天宮。軌道データから離れるほど、通る時刻がずれるので、前後3日だけ
+  // 毎年の流星群。at: 極大の太陽黄経（J2000、度）　rough: 極大は日付までしか言えない（at が1度きざみか、ETA のように暦の時刻と at が数時間合わない）　span: 活動する期間 [始めの月日, 終わりの月日]　ra・dec: 極大の日の放射点　move: 1日に動くぶん　zhr: 放射点が真上・6.5等まで見える空での1時間の数（極大のとき）　r: 1等暗くなるごとに数が何倍になるか
+  //   IMO（国際流星機構）の 2027 Meteor Shower Calendar の表5。move は表6の並びから
+  // wide: 数の増減。10^(-B×黄経の差) の B を [増えるとき, 減るとき]。base: すそ野が別にある群の [すそ野の割合, 増えるとき, 減るとき]
+  //   Jenniskens 1994（A&A 287, 990）の表3b・3c。活発さは年によって変わるので、数は目安
+  const SHOWERS = {
+    QUA: { name: 'しぶんぎ座流星群', at: 283.15, span: [1228, 112], ra: 230, dec: 49, move: [0.6, -0.2], zhr: 80, r: 2.1, kms: 41, wide: [2.5, 2.5], base: [20 / 130, 0.37, 0.45] },
+    LYR: { name: '4月こと座流星群', at: 32.32, span: [414, 430], ra: 271, dec: 34, move: [1.1, 0], zhr: 18, r: 2.1, kms: 49, wide: [0.22, 0.22] },
+    ETA: { name: 'みずがめ座η流星群', at: 45.5, rough: true, span: [419, 528], ra: 338, dec: -1, move: [0.8, 0.4], zhr: 50, r: 2.4, kms: 66, wide: [0.08, 0.08] },
+    SDA: { name: 'みずがめ座δ南流星群', at: 128, rough: true, span: [712, 823], ra: 340, dec: -16, move: [0.8, 0.2], zhr: 25, r: 2.5, kms: 41, wide: [0.091, 0.091] },
+    PER: { name: 'ペルセウス座流星群', at: 140, span: [717, 824], ra: 48, dec: 58, move: [1.4, 0.2], zhr: 110, r: 2.2, kms: 59, wide: [0.35, 0.35], base: [23 / 93, 0.05, 0.092] },
+    ORI: { name: 'オリオン座流星群', at: 208, rough: true, span: [1002, 1107], ra: 95, dec: 16, move: [0.7, 0.1], zhr: 20, r: 2.5, kms: 66, wide: [0.12, 0.12] },
+    LEO: { name: 'しし座流星群', at: 235.27, span: [1106, 1130], ra: 152, dec: 22, move: [0.6, -0.3], zhr: 15, r: 2.5, kms: 71, wide: [0.39, 0.39] },
+    GEM: { name: 'ふたご座流星群', at: 262.2, span: [1204, 1220], ra: 112, dec: 33, move: [1, -0.1], zhr: 150, r: 2.6, kms: 35, wide: [0.59, 0.81], base: [18 / 92, 0.09, 0.31] },
+    URS: { name: 'こぐま座流星群', at: 270.7, span: [1217, 1226], ra: 217, dec: 76, move: [0, -0.4], zhr: 10, r: 2.8, kms: 33, wide: [0.9, 0.9], base: [2 / 12, 0.08, 0.2] },
+  };
+  const sunLong = (ms) => { const p = orbitAt('earth', J2000(ms)); return (Math.atan2(-p[1], -p[0]) / D + 360) % 360; }; // 太陽黄経（J2000）
+  const inSpan = ([a, b], ms) => { const d = new Date(ms), n = (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); return a <= b ? n >= a && n <= b : n >= a || n <= b; }; // 年をまたぐ期間もある
+  // その時刻の流星群。v: 放射点の向き（J2000）　zhr: そのときの活発さ　on: 活動する期間のうちか（世界のどこかの日付で入っていればよい。UTC の14時間先から12時間前まで）
+  function shower(id, ms) {
+    const o = SHOWERS[id], d = wrap(sunLong(ms) - o.at), i = d < 0 ? 0 : 1, fall = (b) => 10 ** (-b * Math.abs(d)), k = o.base ? o.base[0] : 0;
+    return { ...o, id, v: vec(o.ra + o.move[0] * d, o.dec + o.move[1] * d), zhr: o.zhr * ((1 - k) * fall(o.wide[i]) + (k && k * fall(o.base[1 + i]))), on: inSpan(o.span, ms + 14 * HOUR) || inSpan(o.span, ms - 12 * HOUR) };
+  }
+  // ms にいちばん近い極大の時刻。1回の見積もりでは、何日も離れた日から半日ずれるので、くり返して詰める。分に丸めて、どの日から求めても同じ値にする
+  function showerPeak(id, ms) { let t = ms; for (let i = 0; i < 8; i++) t -= wrap(sunLong(t) - SHOWERS[id].at) * 1.0146 * 24 * HOUR; return Math.round(t / 60000) * 60000; }
+  const clockPart = (h) => (h < 4 ? '未明' : h < 10 ? '朝' : h < 15 ? '昼ごろ' : h < 18 ? '夕方' : h < 22 ? '夜' : '夜遅く'); // h: 時計の時（0〜23）
+  // 1時間に見える数の目安。z: 放射点の高さの sin　limit: 見える星の限り（等級）
+  const meteors = (o, z, limit) => (z > 0 ? o.zhr * z * o.r ** (Math.min(limit, 6.5) - 6.5) : 0);
+  const TIP_METEORS = 4; // 1時間にこれより少ない夜は勧めない（流星群でない流れ星と区別がつかない）
   // now がその夜のうちなら、もう終わった物は出さない。stars: { name, v（J2000 の向き）, mag }
   // 返す1件: { kind, name, ids, at: 見る時刻, from・to: 見えている間, begin・end: その端が、夜（か、いま）の端か, alt, az, … }
   function tonight(ms, lon, lat, { now = 0, sats = [], stars = [], max = 8 } = {}) {
@@ -1505,6 +1533,15 @@ const Core = (() => {
       near.push({ least: least / far, put: () => add('pair', `${a.name}と${b.name}が近い`, [keys[i], keys[j]], 95 - (10 * least) / far, gaps.filter((o) => o.gap <= least + 0.5), (o) => ({ gap: o.gap })) });
     }
     near.sort((a, b) => a.least - b.least).slice(0, 3).forEach((o) => o.put());
+    // 流星群。その夜の多いときの8割に届く、最初の時刻を勧める。見えている間は、半分より多い間
+    for (const id of Object.keys(SHOWERS)) {
+      if (!shower(id, night.mid).on) continue;
+      const list = S.map((s) => { const o = shower(id, s.t), v = lift(rotate(s.A, o.v)); return { s, o, v, n: high(v) > 10 ? meteors(o, v[2], s.limit) : 0 }; }), most = Math.max(...list.map((o) => o.n)); if (most < TIP_METEORS) continue;
+      const i = list.findIndex((o) => o.n >= most * 0.8), { s, o, v, n } = list[i]; let a = i, b = i; while (a > 0 && list[a - 1].n >= most / 2) a--; while (b < list.length - 1 && list[b + 1].n >= most / 2) b++;
+      if (b - a < 3) continue;
+      const [alt, az] = altAz(v);
+      out.push({ kind: 'meteor', name: o.name, ids: [id], score: 55 + Math.min(40, most), at: s.t, from: S[a].t, to: S[b].t, begin: a === 0, end: b === S.length - 1, alt, az, count: most, peak: showerPeak(id, s.t), rough: !!o.rough, moonlit: meteors(o, v[2], faintest(s.h)) > 1.3 * n });
+    }
     // 光って見える衛星の通過。1機につき、高く昇る2回まで
     for (const s of sats.filter((o) => TIP_SATS.includes(o.id))) {
       const runs = []; let o = null;
@@ -1546,7 +1583,7 @@ const Core = (() => {
   function skyLine(c) { const s = Math.sin(c.alt * D), k = Math.abs(s) < 1e-4 ? 1e-4 : s; return { x: c.cx, y: c.cy - (2 * c.F * Math.cos(c.alt * D)) / k, r: (2 * c.F) / Math.abs(k), inside: k > 0 }; }
 
   return {
-    precession, starFrame, earthPoint, lookTo, moonSky, sunSky, satSky, altAz, refraction, lift, planets, faintest, nightfall, thick, nightOf, tonight, TIP_SATS, TIP_DAYS, FIGURES, MILKY, skyCam, skySee, skyRay, skyAim, skyLine,
+    precession, starFrame, earthPoint, lookTo, moonSky, sunSky, satSky, altAz, refraction, lift, planets, faintest, nightfall, thick, nightOf, tonight, SHOWERS, sunLong, shower, showerPeak, clockPart, meteors, TIP_SATS, TIP_DAYS, FIGURES, MILKY, skyCam, skySee, skyRay, skyAim, skyLine,
     gmst, CAMS, camNames, camReal, camState, dayPart,
     NEAR, camera, camSee, camHit, dip, VIEWS, heading, mix,
     parseTide, tideSensor, tideAt, TIDE_SPAN, TC_KIND, tcIds, typhoonOk, parseTyphoon, typhoonAt, LENSES, NEUTRAL, litLayers,
@@ -4513,6 +4550,14 @@ if (typeof module !== 'undefined') module.exports = Skin;
       g.globalAlpha = o.seen ? 1 : 0.42; if (o.seen) { g.fillStyle = iss ? '#fff' : ON; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fill(); } else { g.strokeStyle = ON; g.lineWidth = 1; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.stroke(); }
       g.globalAlpha = 1; if (iss) word('ISS', p[0] + 9, p[1] + 5, 1, '#fff', 1); mark('sat', o.o.id, p, r, o);
     }
+    // 選んだ流星群の放射点。流れ星がここから四方へ飛ぶように見える向きを、計算なので破線で描く
+    if (K.pick && K.pick.kind === 'meteor') {
+      const o = C.shower(K.pick.id, N.t), v = lift(o.v), p = see(v);
+      if (o.on && v[2] > 0 && onView(p)) {
+        g.strokeStyle = '#ffe9b8'; g.lineWidth = 1.2; g.globalAlpha = 0.75; g.setLineDash([5, 4]); g.beginPath(); for (let i = 0; i < 8; i++) { const a = (i + 0.5) * Math.PI / 4, c = Math.cos(a), s = Math.sin(a); g.moveTo(p[0] + c * 18, p[1] + s * 18); g.lineTo(p[0] + c * 46, p[1] + s * 46); } g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+        g.fillStyle = '#ffe9b8'; g.beginPath(); g.arc(p[0], p[1], 2, 0, 7); g.fill(); word(`${o.name}の放射点`, p[0] + 16, p[1] + 5, -1, '#ffe9b8', 1); mark('meteor', o.id, p, 3, { ...o, v });
+      }
+    }
     skyGround(cam, N);
     // 方角。地平線のすぐ下（地面の側）に置く
     ['北', '北東', '東', '南東', '南', '南西', '西', '北西'].forEach((t, i) => { const a = i * 45 * C.D, at = (h) => see([Math.sin(a) * Math.cos(h), Math.cos(a) * Math.cos(h), Math.sin(h)]), p = at(0), q = at(-0.02), l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, x = p[0] + ((q[0] - p[0]) / l) * 16, y = p[1] + ((q[1] - p[1]) / l) * 16; if (!onView(p) || p[2] < -0.3) return; word(t, x - (i % 2 ? 11 : 7), y + 5, i % 2 ? 3 : -2, i % 2 ? DIM : INK, i % 2 ? 0 : 2); });
@@ -4537,6 +4582,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
     if (kind === 'moon') return `月　${N.moon.alt < 0 ? down : skyWhere(N.moon)}　光っている所 ${Math.round(N.moon.lit * 100)}%　地球のここから約${(N.moon.km / 1e4).toFixed(1)}万km`;
     if (kind === 'planet') { const o = N.list.find((p) => p.id === id); return `${o.name}　${o.alt < 0 ? down : skyWhere(o)}　${o.mag.toFixed(1)}等　${auText(o.au)}`; }
     if (kind === 'star') { const o = KNOWN.find((s) => s.name === id), [alt, az] = C.altAz(C.lift(C.rotate(N.A, o.v))); return `${id}　${alt < 0 ? down : skyWhere({ alt, az })}　${o.mag.toFixed(1)}等`; }
+    if (kind === 'meteor') { const o = C.shower(id, N.t), [alt, az] = C.altAz(C.lift(C.rotate(N.A, o.v))); return o.on ? `${o.name}の放射点　${alt < 0 ? down : `${skyWhere({ alt, az })}　${o.zhr < 1 ? 'この日は、ほとんど出ません' : `速さ 秒速約${o.kms}km`}`}` : `${o.name}　この日は、活動する時期ではありません`; }
     const s = S.sats.find((o) => o.id === id), o = N.sats.find((q) => q.o.id === id);
     if (!s) return '';
     if (N.fast) return `${satName(s)}　速い再生中は、衛星を出しません`;
@@ -4627,11 +4673,13 @@ if (typeof module !== 'undefined') module.exports = Skin;
     const { polar } = TIPS.got, at = (t) => tipClock(t, from), dawn = o.end || (!polar && TIPS.got.to - o.to < C.HOUR), span = polar && dawn ? (o.begin ? 'ずっと見える' : `${at(o.from)}ごろからずっと見える`) : o.begin && dawn ? (TIPS.got.live ? '明け方まで見える' : '一晩じゅう見える') : o.begin ? `${at(o.to)}ごろまで見える` : dawn ? `${at(o.from)}ごろから明け方まで見える` : `${at(o.from)}〜${at(o.to)}ごろ見える`;
     const where = `${C.compass(o.az)}の空　高さ ${Math.round(o.alt)}°`;
     if (o.kind === 'sat') return [`${at(o.from)}〜${at(o.to)}ごろ　いちばん高いとき ${where}`, `${C.compass(o.az0)}から${C.compass(o.az1)}へ動く光の点。${o.fades ? '途中で地球の影に入って消える' : '数分で通りすぎる'}`];
+    if (o.kind === 'meteor') return [`放射点 ${where}`, `極大は${tipDay(o.peak)}${o.rough ? 'ごろ' : `の${C.clockPart(new Date(o.peak).getHours())}`}。多いときで1時間に約${meteorCount(o.count)}個（街明かりの無い所での目安${o.moonlit ? '。月明かりで減ったぶんも入れた' : ''}）。流れ星は空のあちこちに出る。${span}`];
     if (o.kind === 'moon') return [where, `${tipMoon(o)}（光っている所 ${Math.round(o.lit * 100)}%）。${span}`];
     if (o.kind === 'planet') return [where, `${o.ids[0] === 'venus' ? (o.dusk ? '宵の明星。' : '明けの明星。') : ''}${o.mag.toFixed(1)}等。${span}`];
     if (o.kind === 'pair') { const gap = o.gap < 1 ? '1°より近い' : `約${Math.round(o.gap)}°（満月 約${Math.round(o.gap * 2)}個ぶん）`; return [where, `間は${gap}。${span}`]; }
     return [where, o.kind === 'milky' ? `月明かりの弱い、暗い時間。街の明かりの無い所で。${span}` : `${o.ids.length > 1 ? `${o.ids.join('・')}。` : ''}${span}`];
   }
+  const meteorCount = (n) => (n < 10 ? Math.round(n) : n < 50 ? Math.round(n / 5) * 5 : Math.round(n / 10) * 10); // 目安なので、細かく言わない
   const tipSame = (a, b) => a.kind === b.kind && a.name === b.name && (a.kind !== 'sat' || Math.abs(a.at - b.at) < C.HOUR / 2);
   function skyTips() {
     $('sky-tip').setAttribute('aria-expanded', TIPS.on); $('sky-tips').hidden = !TIPS.on; document.body.classList.toggle('tips', TIPS.on);
@@ -4653,7 +4701,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
     }));
     if (held) { const k = got ? got.list.findIndex((o) => tipSame(o, held)) : -1, li = $('tips-list').children[k < 0 ? Math.min(focused, $('tips-list').children.length - 1) : k]; (li ? li.firstChild : $('tips-end')).focus({ preventScroll: true }); } // 選び直しても、キーボードの位置を失わない
     const near = sats.some((s) => night && s.epoch > night.from - C.TIP_DAYS * 24 * C.HOUR && s.epoch < night.to + C.TIP_DAYS * 24 * C.HOUR);
-    $('tips-note').textContent = got ? `計算した見込み。天気・街明かり・山は入っていません。${near ? '' : S.sats.length ? `ISS の通過は、軌道データの前後${C.TIP_DAYS}日だけ出せます。` : 'ISS の通過は、軌道データが無いので出せません。'}流星群・日食・月食は、まだ載せていません` : '';
+    $('tips-note').textContent = got ? `計算した見込み。天気・街明かり・山は入っていません。${near ? '' : S.sats.length ? `ISS の通過は、軌道データの前後${C.TIP_DAYS}日だけ出せます。` : 'ISS の通過は、軌道データが無いので出せません。'}${got.list.some((o) => o.kind === 'meteor') ? '流星群の数は、年によって大きく変わります。' : ''}日食・月食は、まだ載せていません` : '';
   }
   // 対象の点（o.at での向き）。組や星の並びは、その全部
   function tipPoints(o) {
@@ -4665,7 +4713,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
   function tipNow(o) {
     const { lon, lat } = K.at, at = Date.now(), A = C.starFrame(at, lon, lat), P = C.planets(at), turn = (v) => C.lift(C.rotate(A, v)), way = C.MILKY.find((m) => m[0] === o.name), craft = o.kind === 'sat' && S.sats.find((s) => s.id === o.ids[0]), p = craft && C.satSky(craft, at, lon, lat);
     if (o.kind === 'sat' && !p) return o;
-    const all = p ? [C.lift(p.v)] : way ? [turn(C.vec(way[1], way[2]))] : o.ids.map((id) => (id === 'moon' ? C.lift(C.moonSky(at, lon, lat).v) : turn((P.find((q) => q.id === id) || KNOWN.find((s) => s.name === id)).v)));
+    const all = p ? [C.lift(p.v)] : way ? [turn(C.vec(way[1], way[2]))] : o.kind === 'meteor' ? [turn(C.shower(o.ids[0], at).v)] : o.ids.map((id) => (id === 'moon' ? C.lift(C.moonSky(at, lon, lat).v) : turn((P.find((q) => q.id === id) || KNOWN.find((s) => s.name === id)).v)));
     const sum = [0, 1, 2].map((i) => all.reduce((a, v) => a + v[i], 0)), l = Math.hypot(...sum), [alt, az] = C.altAz(sum.map((x) => x / l)); return { ...o, at, alt, az };
   }
   // 押した物を置ける所（地球の絵の画素）。free: 説明・ボタン・欄に隠れない所か　open: 説明とボタンの下か右の、広い方の空きの中か　spots: 置いてみる所。その空きのまん中から、近い順
@@ -4696,7 +4744,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
   function tipGo(i) {
     const it = TIPS.got.list[i], now = Date.now(), live = Math.abs(it.at - now) < 60000 || (TIPS.got.live && it.at < now && now < it.to), o = live ? tipNow(it) : it; let [id] = o.ids; TIPS.pick = i;
     [...$('tips-list').children].forEach((li, j) => li.firstChild.setAttribute('aria-pressed', j === i));
-    const aim = () => { K.pick = o.kind === 'milky' ? null : o.kind === 'sat' ? { kind: 'sat', id } : { kind: id === 'moon' ? 'moon' : C.planets(o.at).some((p) => p.id === id) ? 'planet' : 'star', id }; TIPS.own = K.pick; skyText(); return tipAim(o); };
+    const aim = () => { K.pick = o.kind === 'milky' ? null : o.kind === 'sat' || o.kind === 'meteor' ? { kind: o.kind, id } : { kind: id === 'moon' ? 'moon' : C.planets(o.at).some((p) => p.id === id) ? 'planet' : 'star', id }; TIPS.own = K.pick; skyText(); return tipAim(o); };
     if (FOLD.matches) { TIPS.on = false; skyTips(); $('sky-tip').focus({ preventScroll: true }); } // 狭い画面では、空が見えるように畳む
     const was = K.t; K.t = o.at; let c = aim(); // 着いたときの説明の行数で、空きを測る
     if (!c.seen[0] && c.seen.some(Boolean)) { id = o.ids[c.seen.indexOf(true)]; c = aim(); } // 入りきらない並びは、見えている星を選ぶ
