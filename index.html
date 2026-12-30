@@ -140,6 +140,19 @@ footer{margin:0 var(--gap) 14px}
   body[data-scene]{--l:0px;--r:0px;grid-template-rows:48px minmax(0,1fr) 62px}body.tuck[data-scene] #left-tab,body[data-scene] :is(#left,#right,#line){display:none}
   body[data-scene] #uni{top:50px}body[data-scene] #pic,body[data-scene] .zoom{bottom:70px}body[data-scene] #uni-text{padding-right:56px}
 }
+/* 今夜の見どころ */
+#sky #sky-tip[aria-expanded=true]{background:#f2f5f8;color:#0a0e14}
+#sky-tips{position:absolute;z-index:3;right:28px;top:84px;bottom:212px;width:324px;height:fit-content;max-height:calc(100% - 318px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:14px 10px 10px;border-radius:16px;border:1px solid var(--line);background:#0b111be8;backdrop-filter:blur(22px) saturate(1.5)}#sky-tips[hidden]{display:none}
+#sky-tips h2{margin:0 40px 2px 6px;font-size:15px}#sky-tips p{margin:0 6px;color:var(--dim);font-size:11px;line-height:1.5}#tips-end{position:absolute;right:8px;top:8px;width:32px;height:32px;padding:0;border-radius:99px;font-size:16px}
+#tips-list{list-style:none;margin:8px 0;padding:0}#tips-list button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:58px minmax(0,1fr);width:100%;padding:8px 6px;border-top:1px solid var(--line);cursor:pointer;line-height:1.45}#tips-list button:hover{background:var(--fill)}#tips-list button:focus-visible{outline:2px solid var(--on);outline-offset:-2px}#tips-list button[aria-pressed=true]{background:#8fd3ff24;box-shadow:inset 3px 0 var(--on)}
+#tips-list time{grid-row:span 3;font:600 14px/1.5 var(--num);font-variant-numeric:tabular-nums;color:#ffe9b8}#tips-list b{font-weight:600}#tips-list span{color:#cfe6fb;font-size:12px}#tips-list small{line-height:1.5}
+@media (min-width:901px){body.tips #sky{right:372px}}
+@media (min-width:901px) and (max-height:640px){#sky-tips{max-height:calc(100% - 232px)}body:not(.fold) #sky-tips{right:84px}body.tips:not(.fold) #sky{right:428px}}
+@media (max-width:900px){#sky-tips{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:56%}#tips-end{min-height:0}}
+body.fold.tips :is(.zoom,#sky-note,#sky-about),body.fold.tips #sky .seg:has(#sky-stars,#sky-end){display:none}
+@media (max-width:900px) and (max-height:480px){#sky-tips{left:50%;top:8px;max-height:calc(100% - 16px)}body.tips #sky{right:calc(50% + 8px)}:is(body.tips,body.tipped) #sky-text>*{max-width:516px}}
+/* いちばん狭い画面と背の低い画面では、見どころから物を選んでいる間は断りの行を畳み、選んだ物の見える所を空ける（同じ断りは見どころの欄にもある） */
+@media (max-width:340px),(max-height:480px){body.tipped #sky-about{display:none}}
 </style>
 </head>
 <body>
@@ -291,9 +304,16 @@ footer{margin:0 var(--gap) 14px}
   <div id="sky" hidden>
     <div id="sky-text"><b id="sky-name"></b><p id="sky-now"></p><p id="sky-item"></p><p id="sky-note"></p><p id="sky-about"></p></div>
     <div class="seg" role="group" aria-label="見る向き"><button data-face="0">北</button><button data-face="90">東</button><button data-face="180">南</button><button data-face="270">西</button><button data-face="up">真上</button></div>
+    <div class="seg"><button id="sky-tip" aria-expanded="false" aria-controls="sky-tips">見どころ</button></div>
     <div class="seg"><button id="sky-stars" aria-pressed="true">星座</button><button id="sky-clear" aria-pressed="false">昼でも星を出す</button></div>
     <div class="seg"><button id="sky-here">現在地</button><button id="sky-end">閉じる</button></div>
   </div>
+  <section id="sky-tips" aria-labelledby="tips-name" hidden>
+    <h2 id="tips-name">今夜の見どころ</h2><button id="tips-end" aria-label="見どころを閉じる">×</button>
+    <p id="tips-night"></p>
+    <ol id="tips-list"></ol>
+    <p id="tips-note"></p>
+  </section>
   <div class="zoom"><button id="z-in" aria-label="拡大">＋</button><button id="z-out" aria-label="縮小">－</button></div>
 </main>
 <aside id="right">
@@ -1430,6 +1450,83 @@ const Core = (() => {
     for (let t = ms; t <= ms + 24 * HOUR; t += 300000) { const h = sunAltitude(sun(t), lon, lat); if (h <= -12) return { at: t, dark: true }; if (!low || h < low.h) low = { h, at: t }; }
     return { at: low.at, dark: false };
   }
+  // ---------- 今夜の見どころ（計算だけで選ぶ） ----------
+  // 低い空ほど、大気で暗くなる（等級ぶん）。z: 真上なら1、地平線なら0
+  const thick = (z) => Math.min(3, 0.16 * (1 / (Math.max(z, 0) + 0.04) - 1));
+  // その時刻が入る夜。昼なら次の夜。from・to: 日の入りと日の出　mid: 太陽がいちばん低いころ　polar: 太陽が昇らないので、まる一日とした。太陽が沈まなければ null
+  function nightOf(ms, lon, lat) {
+    const day = (t) => sunAltitude(sun(t), lon, lat) > -0.8, step = 300000;
+    const around = (mid) => { if (day(mid)) return null; let from = mid, to = mid; while (from > mid - 12 * HOUR && !day(from - step)) from -= step; while (to < mid + 12 * HOUR && !day(to + step)) to += step;
+      const edge = (t, d) => { if (!day(t + d)) return t; for (let i = 0; i < 6; i++) { d /= 2; if (!day(t + d)) t += d; } return t; }; return { from: edge(from, -step), to: edge(to, step), mid, polar: !day(from - step) || !day(to + step) }; }; // 端は5秒まで詰める
+    const mid = ms - (((solarHour(sun(ms), lon) + 12) % 24) - 12) * HOUR, o = around(mid);
+    return o && o.to < ms ? around(mid + 24 * HOUR) : o;
+  }
+  // [名前, 目印の星, 選ばれやすさ, 要る暗さ（見える星の等級）]。星の名前は data/sky.js と同じ
+  const FIGURES = [
+    ['冬の大三角', ['シリウス', 'プロキオン', 'ベテルギウス'], 5, 3.5], ['夏の大三角', ['ベガ', 'デネブ', 'アルタイル'], 5, 3.5], ['南十字星', ['アクルックス', 'ミモザ'], 6, 3.5], ['春の大三角', ['アークトゥルス', 'スピカ', 'デネボラ'], 4, 3.5],
+    ['すばる（プレアデス星団）', ['すばる（プレアデス星団）'], 3, 4.8], ['オリオン座', ['ベテルギウス', 'リゲル'], 3, 3.5], ['さそり座のアンタレス', ['アンタレス'], 2.5, 3.5], ['北斗七星', ['ドゥーベ', 'ミザール'], 2, 3.5], ['秋の一つ星 フォーマルハウト', ['フォーマルハウト'], 2, 3.5],
+  ];
+  // [名前, 赤経, 赤緯, 濃さの順, 要る高さ]
+  const MILKY = [['天の川（いて座のあたり。いちばん濃い所）', 270, -28, 3, 12], ['天の川（りゅうこつ座から南十字のあたり）', 165, -60, 2.5, 20], ['天の川（はくちょう座のあたり）', 305, 38, 2, 25], ['冬の淡い天の川（オリオン座の東）', 97, 2, 1, 30]];
+  const TIP_SATS = [25544, 48274], TIP_DAYS = 3; // ISS と天宮。軌道データから離れるほど、通る時刻がずれるので、前後3日だけ
+  // now がその夜のうちなら、もう終わった物は出さない。stars: { name, v（J2000 の向き）, mag }
+  // 返す1件: { kind, name, ids, at: 見る時刻, from・to: 見えている間, begin・end: その端が、夜（か、いま）の端か, alt, az, … }
+  function tonight(ms, lon, lat, { now = 0, sats = [], stars = [], max = 8 } = {}) {
+    const night = nightOf(ms, lon, lat); if (!night) return null;
+    const live = now > night.from && now < night.to, start = live ? now : night.from, step = 300000, out = [], S = [];
+    const high = (v) => Math.asin(clamp(v[2], -1, 1)) / D;
+    for (let t = start; t <= night.to; t += step) { // 細い月は、空が暗くなってから
+      const A = starFrame(t, lon, lat), h = sunAltitude(sun(t), lon, lat), m = moonSky(t, lon, lat), lit = moon(t).lit, mv = lift(m.v), limit = faintest(h, altAz(mv)[0], lit);
+      S.push({ t, h, A, limit, moon: { v: mv, lit, ok: lit > 0.02 && high(mv) > 5 && h < (lit < 0.05 ? -6 : lit < 0.15 ? -4 : -0.8) }, planets: Object.fromEntries(planets(t).map((p) => [p.id, { v: lift(rotate(A, p.v)), mag: p.mag }])) });
+    }
+    const glare = (s, v) => s.moon.lit > 0.5 && high(s.moon.v) > 0 && dot(s.moon.v, v) > Math.cos(20 * D); // 明るい月のそば。すばるは、かき消されて見えにくい
+    const shows = (s, v, mag, least = 8) => high(v) >= least && mag + thick(v[2]) <= s.limit - 0.5;
+    // 見える所の並び [{ s, v, … }] から、見る時刻を1つ決める。30度まで昇る（そこまで昇らなければ、いちばん高いころに近づく）最初の時刻
+    function add(kind, name, ids, score, seen, more) {
+      if (!seen.length) return false;
+      const top = Math.max(...seen.map((o) => high(o.v))), best = seen.find((o) => high(o.v) >= Math.min(30, top * 0.9)), i = S.indexOf(best.s); let a = i, b = i;
+      const has = new Set(seen.map((o) => o.s)); while (has.has(S[a - 1])) a--; while (has.has(S[b + 1])) b++;
+      if (b - a < 3) return false; // 15分たたずに見えなくなる物は出さない
+      const [alt, az] = altAz(best.v);
+      out.push({ kind, name, ids, score, at: best.s.t, from: S[a].t, to: S[b].t, begin: a === 0, end: b === S.length - 1, alt, az, ...(more && more(best)) }); return true;
+    }
+    // 月と惑星
+    const body = { moon: { name: '月', at: (s) => s.moon.v, ok: (s) => s.moon.ok } };
+    for (const [id, P] of Object.entries(PLANET)) body[id] = { name: P.name, at: (s) => s.planets[id].v, ok: (s) => shows(s, s.planets[id].v, s.planets[id].mag, id === 'mercury' ? 5 : 8) };
+    const seen = (o) => S.filter(o.ok).map((s) => ({ s, v: o.at(s) }));
+    add('moon', '月', ['moon'], 70, seen(body.moon), (o) => ({ lit: o.s.moon.lit, grow: moon(o.s.t).age < 14.77 }));
+    for (const id of Object.keys(PLANET)) add('planet', PLANET[id].name, [id], 60 - 6 * S[0].planets[id].mag + (id === 'mercury' ? 15 : 0), seen(body[id]), (o) => { const p = planets(o.s.t).find((x) => x.id === id).v, q = sun(o.s.t); return { mag: o.s.planets[id].mag, dusk: wrap(Math.atan2(p[1], p[0]) / D - q.lon - gmst(o.s.t)) > 0 }; }); // 太陽より東にあれば、日の入りのあとに見える
+    // 近づいて見える組。月の位置の誤差は約0.3度なので、月との間は細かく言わない
+    const star = (o) => ({ name: o.name, star: true, at: (s) => lift(rotate(s.A, o.v)), ok: (s) => shows(s, lift(rotate(s.A, o.v)), o.mag) && !(/^すばる/.test(o.name) && glare(s, lift(rotate(s.A, o.v)))) && (o.mag < 1.5 || s.limit >= 5.2) }), all = { ...body, ...Object.fromEntries(stars.filter((o) => o.mag <= 1.5 || /^すばる/.test(o.name)).map((o) => [o.name, star(o)])) }, keys = Object.keys(all), near = [];
+    for (let i = 0; i < keys.length; i++) for (let j = i + 1; j < keys.length; j++) {
+      const a = all[keys[i]], b = all[keys[j]]; if (a.star) continue;
+      const far = keys[i] === 'moon' ? (b.star ? 5 : 7) : b.star ? 2 : 4, gaps = S.filter((s) => a.ok(s) && b.ok(s)).map((s) => { const p = a.at(s), q = b.at(s), v = p.map((x, k) => x + q[k]), l = Math.hypot(...v); return { s, v: v.map((x) => x / l), gap: Math.acos(clamp(dot(p, q), -1, 1)) / D }; });
+      const least = Math.min(...gaps.map((o) => o.gap)); if (least > far) continue;
+      near.push({ least: least / far, put: () => add('pair', `${a.name}と${b.name}が近い`, [keys[i], keys[j]], 95 - (10 * least) / far, gaps.filter((o) => o.gap <= least + 0.5), (o) => ({ gap: o.gap })) });
+    }
+    near.sort((a, b) => a.least - b.least).slice(0, 3).forEach((o) => o.put());
+    // 光って見える衛星の通過。1機につき、高く昇る2回まで
+    for (const s of sats.filter((o) => TIP_SATS.includes(o.id))) {
+      const runs = []; let o = null;
+      for (let t = start; t <= night.to; t += 15000) {
+        const p = Math.abs(t - s.epoch) <= TIP_DAYS * 24 * HOUR ? satSky(s, t, lon, lat) : null, up = !!p && high(p.v) >= PASS_EL, on = up && p.lit && sunAltitude(sun(t), lon, lat) < -6;
+        if (!on) { if (o) { o.fades = up && !p.lit; o = null; } continue; }
+        const [alt, az] = altAz(p.v); if (!o) runs.push(o = { from: t, az0: az, alt: -1, fades: false });
+        o.to = t; o.az1 = az; if (alt > o.alt) { o.alt = alt; o.az = az; o.at = t; }
+      }
+      runs.filter((r) => r.alt >= 20 && r.to - r.from >= 60000).sort((a, b) => b.alt - a.alt).slice(0, 2).forEach((r) => out.push({ kind: 'sat', name: s.id === TIP_SATS[0] ? 'ISS 国際宇宙ステーション' : '天宮（中国の宇宙ステーション）', ids: [s.id], score: 78 + r.alt / 10, begin: false, end: false, ...r }));
+    }
+    // 天の川と、星の並び
+    const milky = MILKY.map(([name, a, d, rank, least]) => ({ name, rank, seen: S.filter((s) => s.limit >= 5.5).map((s) => ({ s, v: lift(rotate(s.A, vec(a, d))) })).filter((o) => high(o.v) >= least) })).sort((a, b) => b.rank - a.rank);
+    milky.some((o) => add('milky', o.name, [], 45 + 5 * o.rank, o.seen)); // 濃い所から順に、15分より長く見える所を1つ
+    const used = new Set(), by = new Map(stars.map((o) => [o.name, o])), shapes = FIGURES.filter((f) => f[1].every((k) => by.has(k))).map(([name, ids, rank, dark]) => {
+      const list = S.filter((s) => s.limit >= dark).map((s) => { const vs = ids.map((k) => lift(rotate(s.A, by.get(k).v))), v = vs.reduce((a, b) => a.map((x, i) => x + b[i])), l = Math.hypot(...v); return { s, v: v.map((x) => x / l), low: Math.min(...vs.map(high)) }; }).filter((o) => o.low >= 12 && !(/^すばる/.test(name) && glare(o.s, o.v)));
+      return { name, ids, list, rank: rank + Math.min(6, (list.length * step) / HOUR) / 2 }; // 長く見える物を先に
+    }).filter((f) => f.list.length > 3).sort((a, b) => b.rank - a.rank);
+    for (const f of shapes) if (used.size < 2 && !f.ids.some((k) => [...used].some((o) => o.ids.includes(k)))) { used.add(f); add('figure', f.name, f.ids, 40 + f.rank, f.list); }
+    return { ...night, live, list: out.sort((a, b) => b.score - a.score).slice(0, max).sort((a, b) => a.at - b.at) };
+  }
+
   // 空の描き方は平射図法（広く見ても形がゆがみにくい）。az・alt: 見ている向き　fov: fit（画素）に入る角度
   function skyCam(az, alt, fov, fit, cx, cy) {
     const sa = Math.sin(az * D), ca = Math.cos(az * D), sh = Math.sin(alt * D), ch = Math.cos(alt * D);
@@ -1438,11 +1535,18 @@ const Core = (() => {
   // 向き → [横, 縦, 正面なら1・真後ろなら-1]。真後ろに近い物は描けない
   function skySee(c, v) { const z = dot(v, c.f), k = (2 * c.F) / Math.max(1 + z, 0.02); return [c.cx + dot(v, c.r) * k, c.cy - dot(v, c.u) * k, z]; }
   function skyRay(c, x, y) { const a = (x - c.cx) / c.F, b = (c.cy - y) / c.F, q = a * a + b * b, k = 1 / (4 + q); return mix([4 * a * k, c.r], [4 * b * k, c.u], [(4 - q) * k, c.f]); }
+  // 向き v を、画面の at（[横, 縦]）に置く見方（az・alt。alt は0〜90度）。カメラは傾けないので、真上に近い物ほど、置ける所が限られる。無ければ空の並び
+  function skyAim(v, at, fov, fit, cx, cy) {
+    const F = fit / 4 / Math.tan((fov / 4) * D), a = (at[0] - cx) / F, b = (cy - at[1]) / F, q = a * a + b * b, k = 1 / (4 + q), A = 4 * a * k, B = 4 * b * k, C = (4 - q) * k, s = v[2] / Math.hypot(B, C); // A・B・C: 見ている向きから測った、右・上・奥
+    if (!(Math.abs(s) <= 1)) return [];
+    const m = Math.atan2(C, B), d = Math.acos(s);
+    return [m - d, m + d].filter((h) => h >= 0 && h <= Math.PI / 2).map((h) => ({ az: ((Math.atan2(v[0], v[1]) - Math.atan2(A, C * Math.cos(h) - B * Math.sin(h))) / D + 720) % 360, alt: h / D }));
+  }
   // 地平線は、画面の上では円になる。inside: 円の中が空か
   function skyLine(c) { const s = Math.sin(c.alt * D), k = Math.abs(s) < 1e-4 ? 1e-4 : s; return { x: c.cx, y: c.cy - (2 * c.F * Math.cos(c.alt * D)) / k, r: (2 * c.F) / Math.abs(k), inside: k > 0 }; }
 
   return {
-    precession, starFrame, earthPoint, lookTo, moonSky, sunSky, satSky, altAz, refraction, lift, planets, faintest, nightfall, skyCam, skySee, skyRay, skyLine,
+    precession, starFrame, earthPoint, lookTo, moonSky, sunSky, satSky, altAz, refraction, lift, planets, faintest, nightfall, thick, nightOf, tonight, TIP_SATS, TIP_DAYS, FIGURES, MILKY, skyCam, skySee, skyRay, skyAim, skyLine,
     gmst, CAMS, camNames, camReal, camState, dayPart,
     NEAR, camera, camSee, camHit, dip, VIEWS, heading, mix,
     parseTide, tideSensor, tideAt, TIDE_SPAN, TC_KIND, tcIds, typhoonOk, parseTyphoon, typhoonAt, LENSES, NEUTRAL, litLayers,
@@ -3311,7 +3415,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
   }
   for (const el of document.querySelectorAll('[data-genre]')) el.ontoggle = () => save('genres', [...document.querySelectorAll('[data-genre]')].filter((d) => d.open).map((d) => d.dataset.genre));
   function zoom(f, px = geo().cx, py = geo().cy) {
-    if (K.on) { K.fov = C.clamp(K.fov / f, ...SKY_FOV); return; }
+    if (K.on) { if (K.turn) K.turn.to.fov = 0; K.fov = C.clamp(K.fov / f, ...SKY_FOV); return; }
     if (F.on) { freeMove((o) => { o.dist /= f; }); return; }
     if (U.on) { uniZoom(f); return; }
     if (f < 1 && S.zoom === 1 && !S.flat && !D.on) { uni(true); uniZoom(f); return; } // 地球儀をさらに引くと、月と太陽まで続く
@@ -3323,7 +3427,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
     fly = null; moving = performance.now(); limitFlat();
   }
   $('z-in').onclick = () => zoom(1.5); $('z-out').onclick = () => zoom(1 / 1.5);
-  stage.addEventListener('wheel', (e) => { const d = $('deep'); if (d.contains(e.target) && getComputedStyle(d).overflowY === 'auto' && d.scrollHeight > d.clientHeight) return; e.preventDefault(); /* 小さい窓では、説明を送れるようにする。送れない欄でも、後ろのぼかしの分だけ scrollHeight は大きい */ const r = map.getBoundingClientRect(); zoom(Math.exp(-C.clamp(e.deltaY, -200, 200) * 0.0016), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  stage.addEventListener('wheel', (e) => { const d = $('deep'); if ($('sky-tips').contains(e.target)) return; if (d.contains(e.target) && getComputedStyle(d).overflowY === 'auto' && d.scrollHeight > d.clientHeight) return; e.preventDefault(); /* 小さい窓では、説明を送れるようにする。送れない欄でも、後ろのぼかしの分だけ scrollHeight は大きい */ const r = map.getBoundingClientRect(); zoom(Math.exp(-C.clamp(e.deltaY, -200, 200) * 0.0016), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
   const hit = (px, py) => {
     if (!S.layers.quakes) return null;
     const G = geo();
@@ -3467,7 +3571,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
   line.onpointerup = line.onpointercancel = () => { scrub = false; };
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !side.pin && !side.out && innerWidth > 900 && left.contains(document.activeElement)) { sideSet(true); tab.focus(); e.preventDefault(); return; }
-    if ((D.on || F.on || U.on || K.on) && e.key === 'Escape') { if (D.on) deep(false); else if (K.on) sky(false); else if (U.on) uni(false); else free(false); e.preventDefault(); return; }
+    if ((D.on || F.on || U.on || K.on) && e.key === 'Escape') { if (D.on) deep(false); else if (K.on) { if (TIPS.on) tipsOpen(false); else sky(false); } else if (U.on) uni(false); else free(false); e.preventDefault(); return; }
     if (e.ctrlKey || e.altKey || e.metaKey || e.target.matches('input')) return;
     const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
     if (arrows && e.target === line) { if (arrows[0]) timeTo(S.cursor + arrows[0] * C.HOUR, false); } else if (arrows && e.target === map) {
@@ -4318,8 +4422,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
     const fast = K.play && K.speed > 600, sats = fast ? [] : S.sats.flatMap((o) => { const p = C.satSky(o, t, lon, lat); return p && p.v[2] > 0 ? [{ o, ...up(p), seen: p.lit && real < -6 }] : []; });
     return { t, A, sun: s, moon: m, real, shade, limit: C.faintest(shade, K.clear ? -90 : m.alt, m.lit), list, sats, fast };
   }
-  // 低い空ほど、大気で暗くなる（等級ぶん）
-  const thick = (z) => Math.min(3, 0.16 * (1 / (Math.max(z, 0) + 0.04) - 1));
+  const thick = C.thick;
   // 空の色と天の川。ぼんやりした物なので、粗い絵に描いて引き伸ばす
   const sheet = document.createElement('canvas');
   function skyBack(cam, N) {
@@ -4365,7 +4468,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
   }
   // 何も動いていなければ描き直さない。衛星は1秒に1度ほど動くので、いまを見ている間は1秒に4回
   function drawSky(now) {
-    if (K.turn) { const u = C.clamp((now - K.turn.t) / 900, 0, 1), k = ease(u), { from: a, to: b } = K.turn; K.az = a.az + C.wrap(b.az - a.az) * k; K.alt = a.alt + (b.alt - a.alt) * k; if (u === 1) { K.turn = null; K.az = (K.az + 360) % 360; } }
+    if (K.turn) { const u = C.clamp((now - K.turn.t) / 900, 0, 1), k = ease(u), { from: a, to: b } = K.turn; K.az = a.az + C.wrap(b.az - a.az) * k; K.alt = a.alt + (b.alt - a.alt) * k; if (b.fov) K.fov = a.fov + (b.fov - a.fov) * k; if (u === 1) { K.turn = null; K.az = (K.az + 360) % 360; } }
     const key = [W, H, room.t, room.b, K.az.toFixed(3), K.alt.toFixed(3), K.fov.toFixed(3), Math.floor(K.t / (K.live ? 250 : 1)), K.at.lon, K.at.lat, K.lines, K.clear, K.play && K.speed > 600, K.pick && K.pick.id, S.sats.length, !!K.way, !!moonMap.cv, !!skin].join();
     if (key === K.key) return;
     K.key = key; K.drawn++; tint(null);
@@ -4415,7 +4518,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
     ['北', '北東', '東', '南東', '南', '南西', '西', '北西'].forEach((t, i) => { const a = i * 45 * C.D, at = (h) => see([Math.sin(a) * Math.cos(h), Math.cos(a) * Math.cos(h), Math.sin(h)]), p = at(0), q = at(-0.02), l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, x = p[0] + ((q[0] - p[0]) / l) * 16, y = p[1] + ((q[1] - p[1]) / l) * 16; if (!onView(p) || p[2] < -0.3) return; word(t, x - (i % 2 ? 11 : 7), y + 5, i % 2 ? 3 : -2, i % 2 ? DIM : INK, i % 2 ? 0 : 2); });
     // 字。大事な物から置き、重なる物・画面の端で切れる物は出さない
     skyText(); // 説明の行数が変わるとボタンが動くので、字を置く前に直す
-    const st = stage.getBoundingClientRect(), full = [...document.querySelectorAll('#sky-text > *, #sky .seg, .zoom, h1, #era')].map((e) => { const b = e.getBoundingClientRect(); return b.height ? [b.left - st.left - 6, b.top - st.top - 4, b.right - st.left + 6, b.bottom - st.top + 4] : [0, 0, 0, 0]; });
+    const st = stage.getBoundingClientRect(), full = [...document.querySelectorAll('#sky-text > *, #sky .seg, #sky-tips, .zoom, h1, #era')].map((e) => { const b = e.getBoundingClientRect(); return b.height ? [b.left - st.left - 6, b.top - st.top - 4, b.right - st.left + 6, b.bottom - st.top + 4] : [0, 0, 0, 0]; });
     if (K.pick) { const o = marks0.find((m) => m.kind === K.pick.kind && m.id === K.pick.id); if (o) { g.strokeStyle = INK; g.lineWidth = 1.2; g.beginPath(); g.arc(o.x, o.y, o.r + 7, 0, 7); g.stroke(); if (o.kind === 'sat' && o.id !== ISS) word(satName(o.o.o), o.x + 12, o.y + 5, -1, ON, 1); } }
     for (const w of words.sort((a, b) => a.rank - b.rank)) {
       g.font = `${[11.5, 13, 14][w.big]}px ${NUM}`; const l = g.measureText(w.text).width, b = [w.x - 2, w.y - 12, w.x + l + 2, w.y + 4];
@@ -4446,7 +4549,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
     put('sky-name', K.at.name);
     const hour = C.solarHour(C.sun(K.t), K.at.lon), off = Math.abs(((hour - min / 60 + 36) % 24) - 12), far = off > 1.5 ? `　現地は およそ${Math.floor(hour)}時（太陽の位置から）` : '';
     put('sky-now', `${d.getFullYear() === new Date().getFullYear() ? '' : `${d.getFullYear()}/`}${fmt(K.t)}${far}　${h > -0.8 ? '昼' : h > -6 ? '日の出前・日の入り後の明るい空' : h > -18 ? '薄明（まだ少し明るい）' : '夜'}`);
-    put('sky-item', skyItem(N));
+    put('sky-item', skyItem(N)); document.body.classList.toggle('tipped', !!K.pick && K.pick === TIPS.own);
     const known = S.sats.length && S.sats.some((s) => C.satAt(s, K.t));
     put('sky-note', [h > -4 && !K.clear ? `空が明るいので、星は見えません。${K.white ? 'ここは今夜、真っ暗にはなりません。「昼でも星を出す」で、星の位置を見られます' : '「今夜」を押すと暗くなる時刻へ進みます'}` : '', N.fast && S.sats.length ? '速い再生中は、衛星を出しません' : '', !S.sats.length ? '衛星のデータは取得できていません' : !known ? `衛星は、軌道データの前後${C.SAT_DAYS}日だけ出せます` : '', K.wayBad ? 'このブラウザでは天の川を出せません' : ''].filter(Boolean).join('。'));
     put('sky-about', `位置は計算${K.grown ? '。月と太陽は大きく描いています' : ''}。雲・街明かり・山は入っていません`);
@@ -4458,6 +4561,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
     // 帯の色は、その場所のその日の、太陽の高さ
     const from = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), of = `${from} ${K.at.lon} ${K.at.lat}`;
     if (K.said !== of) { K.said = of; $('sky-line').style.background = `linear-gradient(90deg,${Array.from({ length: 49 }, (_, i) => { const [a, b] = skyTone(C.sunAltitude(C.sun(from + i * 1800000), K.at.lon, K.at.lat)); return `rgb(${lerp(a, b, 0.45).map(Math.round)})`; }).join()})`; }
+    if (TIPS.on) { skyTips(); tipsFit(); }
   }
   // 時刻を選ぶ。live: いまを追う
   function skyTo(t, live = false) { K.t = live ? Date.now() : C.clamp(t, SKY_FROM, SKY_TO); K.live = live; K.play = false; K.glide = null; skyText(); }
@@ -4468,7 +4572,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
     if (!o.dark) toast('ここは今夜、真っ暗にはなりません。太陽がいちばん低い時刻を出します');
     if (o.at - Date.now() < 60000) skyTo(0, true); else skyGlide(o.at);
   }
-  function skyFace(az, alt) { K.turn = { t: still.matches ? -1e9 : performance.now(), from: { az: K.az, alt: K.alt }, to: { az: az ?? K.az, alt } }; }
+  function skyFace(az, alt, fov) { K.turn = { t: still.matches ? -1e9 : performance.now(), from: { az: K.az, alt: K.alt, fov: K.fov }, to: { az: az ?? K.az, alt, fov } }; } // fov を渡さなければ、広さは変えない
   function skyTurn(dx, dy) { const k = 1 / (skyCam().F * C.D); K.turn = null; K.az = (K.az - (dx * k) / Math.max(0.3, Math.cos(K.alt * C.D)) + 360) % 360; K.alt = C.clamp(K.alt + dy * k, -5, 90); }
   const skyHit = (x, y) => K.marks.map((m) => ({ m, d: Math.hypot(m.x - x, m.y - y) - m.r })).filter((o) => o.d < 16).sort((a, b) => a.d - b.d)[0]?.m || null;
   function skyPlace(lon, lat, here) {
@@ -4486,7 +4590,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
       skyPlace(p.lon, p.lat); Object.assign(K, { on: true, live: S.live, t: S.cursor, play: false, pick: null, marks: [], glide: null, az: p.lat >= 0 ? 180 : 0, alt: 70, fov: 80 }); // 北半球では南、南半球では北の空に、太陽や惑星が来る
       if (S.playing) timeTo(S.cursor, false);
       skyWay();
-    } else { K.on = false; dirty = true; }
+    } else { K.on = TIPS.on = false; TIPS.key = ''; skyTips(); dirty = true; }
     document.body.classList.toggle('sky', on); $('sky').hidden = $('sky-ctl').hidden = !on; press('b-sky', on);
     camSync(); resize(); if (on) { skyFace(K.az, skyRest()); skyText(); } else refresh(true);
   }
@@ -4511,6 +4615,103 @@ if (typeof module !== 'undefined') module.exports = Skin;
     if (!navigator.geolocation) { bad(); return; }
     navigator.geolocation.getCurrentPosition((p) => { if (K.on) { skyPlace(p.coords.longitude, p.coords.latitude, true); skyText(); } }, bad, { maximumAge: 600000, timeout: 15000 });
   };
+
+  // ---------- 今夜の見どころ ----------
+  // 押すと、見やすい時刻へ進み、その向きを見る。計算だけで選び、通信はしない
+  const TIPS = { on: false, key: '', got: null, pick: -1, own: null }; // own: 見どころから選んだ物（K.pick と同じ物なら、いま選んでいる）
+  // 狭い画面と、背の低い画面（スマホの横向き）では、開いている間はほかのボタンを隠し、選ぶと欄を畳む。分け目はここだけに書き、style.css は body.fold で見る
+  const FOLD = matchMedia('(max-width:900px),(max-height:480px)'), foldSync = () => document.body.classList.toggle('fold', FOLD.matches); FOLD.onchange = foldSync; foldSync();
+  const tipDay = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; }, tipClock = (t, from) => { const d = new Date(t); return `${tipDay(t) === tipDay(from) ? '' : '翌'}${d.getHours()}:${two(d.getMinutes())}`; };
+  const tipMoon = (o) => (o.lit > 0.97 ? '満月のころ' : Math.abs(o.lit - 0.5) < 0.1 ? (o.grow ? '上弦のころの半月' : '下弦のころの半月') : o.lit < 0.25 ? '細い月' : o.grow ? '満ちていく月' : '欠けていく月');
+  function tipText(o, from) {
+    const { polar } = TIPS.got, at = (t) => tipClock(t, from), dawn = o.end || (!polar && TIPS.got.to - o.to < C.HOUR), span = polar && dawn ? (o.begin ? 'ずっと見える' : `${at(o.from)}ごろからずっと見える`) : o.begin && dawn ? (TIPS.got.live ? '明け方まで見える' : '一晩じゅう見える') : o.begin ? `${at(o.to)}ごろまで見える` : dawn ? `${at(o.from)}ごろから明け方まで見える` : `${at(o.from)}〜${at(o.to)}ごろ見える`;
+    const where = `${C.compass(o.az)}の空　高さ ${Math.round(o.alt)}°`;
+    if (o.kind === 'sat') return [`${at(o.from)}〜${at(o.to)}ごろ　いちばん高いとき ${where}`, `${C.compass(o.az0)}から${C.compass(o.az1)}へ動く光の点。${o.fades ? '途中で地球の影に入って消える' : '数分で通りすぎる'}`];
+    if (o.kind === 'moon') return [where, `${tipMoon(o)}（光っている所 ${Math.round(o.lit * 100)}%）。${span}`];
+    if (o.kind === 'planet') return [where, `${o.ids[0] === 'venus' ? (o.dusk ? '宵の明星。' : '明けの明星。') : ''}${o.mag.toFixed(1)}等。${span}`];
+    if (o.kind === 'pair') { const gap = o.gap < 1 ? '1°より近い' : `約${Math.round(o.gap)}°（満月 約${Math.round(o.gap * 2)}個ぶん）`; return [where, `間は${gap}。${span}`]; }
+    return [where, o.kind === 'milky' ? `月明かりの弱い、暗い時間。街の明かりの無い所で。${span}` : `${o.ids.length > 1 ? `${o.ids.join('・')}。` : ''}${span}`];
+  }
+  const tipSame = (a, b) => a.kind === b.kind && a.name === b.name && (a.kind !== 'sat' || Math.abs(a.at - b.at) < C.HOUR / 2);
+  function skyTips() {
+    $('sky-tip').setAttribute('aria-expanded', TIPS.on); $('sky-tips').hidden = !TIPS.on; document.body.classList.toggle('tips', TIPS.on);
+    if (!TIPS.on || !K.on) return;
+    const { lon, lat } = K.at, now = Date.now(), night = C.nightOf(K.t, lon, lat), live = !!night && now > night.from && now < night.to, sats = S.sats.filter((s) => C.TIP_SATS.includes(s.id));
+    const key = [lon, lat, night ? Math.round(night.mid / C.HOUR) : tipDay(K.t), live && Math.floor(now / 600000), sats.map((s) => s.epoch)].join(); // 今夜のうちは、10分ごとに選び直す
+    if (key === TIPS.key && !(live && TIPS.got && TIPS.got.list.some((o) => o.to < now))) return; // 終わった物は、すぐ外す
+    const focused = [...$('tips-list').children].findIndex((li) => li.contains(document.activeElement)), held = focused >= 0 && TIPS.got.list[focused];
+    const same = TIPS.key.split(',').slice(0, 3).join() === key.split(',').slice(0, 3).join(), was = TIPS.got && TIPS.got.list[TIPS.pick];
+    TIPS.key = key; const got = TIPS.got = C.tonight(K.t, lon, lat, { now, sats: S.sats, stars: KNOWN }), next = C.nightOf(now, lon, lat);
+    TIPS.pick = same && was && got ? got.list.findIndex((o) => tipSame(o, was)) : -1;
+    $('tips-name').textContent = night ? next && Math.abs(next.mid - night.mid) < 6 * C.HOUR ? '今夜の見どころ' : night.polar ? 'この一日の見どころ' : `${tipDay(night.from)} の夜の見どころ` : '見どころ';
+    const from = got && (got.live ? now : got.from);
+    $('tips-night').textContent = got ? `${tipDay(got.from)} ${tipClock(got.from, got.from)}〜${tipClock(got.to, got.from)}（${got.polar ? '太陽が昇らないので、一日ぶん' : '日の入り〜日の出'}）。${got.list.length ? '押すと、その時刻と向きへ' : got.live ? 'この夜の残りには、見やすい物がありません' : '空が暗くならず、見やすい物がありません'}` : '太陽が沈まないので、夜の空の見どころはありません';
+    $('tips-list').replaceChildren(...(got ? got.list : []).map((o, i) => {
+      const li = document.createElement('li'), b = document.createElement('button'), put = (tag, t) => { const e = document.createElement(tag); e.textContent = t; b.append(e); };
+      const [where, more] = tipText(o, from); put('time', got.live && o.at - now < 60000 ? 'いま' : tipClock(o.at, from)); put('b', o.name); put('span', where); put('small', more);
+      b.setAttribute('aria-pressed', i === TIPS.pick); b.onclick = () => tipGo(i); li.append(b); return li;
+    }));
+    if (held) { const k = got ? got.list.findIndex((o) => tipSame(o, held)) : -1, li = $('tips-list').children[k < 0 ? Math.min(focused, $('tips-list').children.length - 1) : k]; (li ? li.firstChild : $('tips-end')).focus({ preventScroll: true }); } // 選び直しても、キーボードの位置を失わない
+    const near = sats.some((s) => night && s.epoch > night.from - C.TIP_DAYS * 24 * C.HOUR && s.epoch < night.to + C.TIP_DAYS * 24 * C.HOUR);
+    $('tips-note').textContent = got ? `計算した見込み。天気・街明かり・山は入っていません。${near ? '' : S.sats.length ? `ISS の通過は、軌道データの前後${C.TIP_DAYS}日だけ出せます。` : 'ISS の通過は、軌道データが無いので出せません。'}流星群・日食・月食は、まだ載せていません` : '';
+  }
+  // 対象の点（o.at での向き）。組や星の並びは、その全部
+  function tipPoints(o) {
+    const { lon, lat } = K.at, A = C.starFrame(o.at, lon, lat), P = C.planets(o.at), turn = (v) => C.lift(C.rotate(A, v)), a = o.az * C.D, h = o.alt * C.D, mid = [Math.sin(a) * Math.cos(h), Math.cos(a) * Math.cos(h), Math.sin(h)];
+    const all = o.kind === 'pair' || o.kind === 'figure' ? o.ids.map((id) => (id === 'moon' ? C.lift(C.moonSky(o.at, lon, lat).v) : turn((P.find((p) => p.id === id) || KNOWN.find((s) => s.name === id)).v))) : [mid];
+    return { mid, all };
+  }
+  // いまの時刻での向きに直した物。一覧は最大10分前に作った物なので、「いま」を押したときに使う
+  function tipNow(o) {
+    const { lon, lat } = K.at, at = Date.now(), A = C.starFrame(at, lon, lat), P = C.planets(at), turn = (v) => C.lift(C.rotate(A, v)), way = C.MILKY.find((m) => m[0] === o.name), craft = o.kind === 'sat' && S.sats.find((s) => s.id === o.ids[0]), p = craft && C.satSky(craft, at, lon, lat);
+    if (o.kind === 'sat' && !p) return o;
+    const all = p ? [C.lift(p.v)] : way ? [turn(C.vec(way[1], way[2]))] : o.ids.map((id) => (id === 'moon' ? C.lift(C.moonSky(at, lon, lat).v) : turn((P.find((q) => q.id === id) || KNOWN.find((s) => s.name === id)).v)));
+    const sum = [0, 1, 2].map((i) => all.reduce((a, v) => a + v[i], 0)), l = Math.hypot(...sum), [alt, az] = C.altAz(sum.map((x) => x / l)); return { ...o, at, alt, az };
+  }
+  // 押した物を置ける所（地球の絵の画素）。free: 説明・ボタン・欄に隠れない所か　open: 説明とボタンの下か右の、広い方の空きの中か　spots: 置いてみる所。その空きのまん中から、近い順
+  function tipRoom() {
+    const st = stage.getBoundingClientRect(), box = (e) => { const b = e.getBoundingClientRect(); return b.height && [b.left - st.left, b.top - st.top, b.right - st.left, b.bottom - st.top]; }, on = [...document.querySelectorAll('#sky-text > *, #sky .seg')].map(box).filter(Boolean);
+    const zoom = box(document.querySelector('.zoom')), tips = box($('sky-tips')), right = tips ? tips[0] : W, low = H - room.b, under = [0, Math.max(...on.map((b) => b[3])), right, low], side = [Math.max(...on.map((b) => b[2])), room.t, zoom ? Math.min(right, zoom[0]) : right, low];
+    const size = (r) => Math.min(r[2] - r[0], r[3] - r[1]), r = size(side) > size(under) ? side : under, x = (r[0] + r[2]) / 2, y = (r[1] + r[3]) / 2, all = [...on, zoom, tips].filter(Boolean);
+    const inside = (p, b, m) => p[0] > b[0] + m && p[0] < b[2] - m && p[1] > b[1] + m && p[1] < b[3] - m, free = (p) => inside(p, [0, room.t, W, low], 12) && !all.some((b) => inside(p, b, -12)), spots = [[x, y]];
+    for (let i = 13; i < W - 12; i += 24) for (let j = room.t + 13; j < low - 12; j += 12) spots.push([i, j]);
+    return { free, open: (p) => inside(p, r, 12) && free(p), spots: spots.filter(free).sort((a, b) => Math.hypot(a[0] - x, a[1] - y) - Math.hypot(b[0] - x, b[1] - y)) };
+  }
+  // 対象が隠れない向きと広さ。まん中に置いて見えるなら、そのまま
+  function tipAim(o) {
+    const { mid, all } = tipPoints(o), { free, open, spots } = tipRoom(), base = o.kind === 'pair' ? 30 : 80, view = [skyFit(), W / 2, room.t + tall() / 2];
+    const look = (c, ok = free) => { const q = C.skyCam(c.az, c.alt, c.fov, ...view); return { ...c, seen: all.map((v) => ok(C.skySee(q, v))) }; }, n = (c) => c.seen.filter(Boolean).length;
+    let best = look({ az: o.az, alt: o.kind === 'pair' ? o.alt : C.clamp(o.alt, skyRest() - 8, 75), fov: base }, open); if (n(best) === all.length) return best;
+    const low = all.length > 1 ? [...all].sort((a, b) => a[2] - b[2]) : []; // どうしても1つも入らない並びは、低い星から順に、1つだけに合わせる
+    for (const to of [mid, ...low]) {
+      if (to !== mid && n(best)) break;
+      const level = (c) => { const q = C.skyCam(c.az, c.alt, c.fov, ...view), a = C.skySee(q, to), b = C.skySee(q, [to[0], to[1], to[2] + 0.01]); return a[1] - b[1] > 1.7 * Math.abs(a[0] - b[0]); }; // そこで、空の上が画面の上から30度まで
+      for (const k of [1, 0.8, 0.6, 0.4, 0.25, 0.15, 0.08, 1.25, 1.5]) { // 真上に近い物は、広いままでは画面のまん中の縦の帯にしか置けない。狭くすると、よそへ寄せられる。広がった物は、広くすると入る
+        const list = spots.flatMap((at) => C.skyAim(to, at, base * k, ...view)).map((c) => ({ ...c, fov: base * k })), flat = list.filter(level); // 空があまり傾いて見えない所を先に
+        for (const c of [...flat, ...list.filter((c) => !flat.includes(c))]) { const q = look(c); if (n(q) > n(best)) best = q; if (n(q) === all.length) return q; }
+      }
+    }
+    return best; // 全部は入らないときは、いちばん多く入る向き
+  }
+  function tipGo(i) {
+    const it = TIPS.got.list[i], now = Date.now(), live = Math.abs(it.at - now) < 60000 || (TIPS.got.live && it.at < now && now < it.to), o = live ? tipNow(it) : it; let [id] = o.ids; TIPS.pick = i;
+    [...$('tips-list').children].forEach((li, j) => li.firstChild.setAttribute('aria-pressed', j === i));
+    const aim = () => { K.pick = o.kind === 'milky' ? null : o.kind === 'sat' ? { kind: 'sat', id } : { kind: id === 'moon' ? 'moon' : C.planets(o.at).some((p) => p.id === id) ? 'planet' : 'star', id }; TIPS.own = K.pick; skyText(); return tipAim(o); };
+    if (FOLD.matches) { TIPS.on = false; skyTips(); $('sky-tip').focus({ preventScroll: true }); } // 狭い画面では、空が見えるように畳む
+    const was = K.t; K.t = o.at; let c = aim(); // 着いたときの説明の行数で、空きを測る
+    if (!c.seen[0] && c.seen.some(Boolean)) { id = o.ids[c.seen.indexOf(true)]; c = aim(); } // 入りきらない並びは、見えている星を選ぶ
+    K.t = was;
+    if (live) skyTo(0, true); else skyGlide(o.at);
+    skyFace(c.az, c.alt, c.fov);
+    K.key = '';
+  }
+  // 縦の狭い画面では、上のボタンにかからない高さまで
+  function tipsFit() {
+    const e = $('sky-tips'), seg = $('sky-tip').parentNode.getBoundingClientRect(), high = FOLD.matches && e.getBoundingClientRect().left < seg.right ? `${Math.max(120, Math.min(H * 0.6, stage.getBoundingClientRect().bottom - seg.bottom - 18))}px` : '';
+    if (e.style.maxHeight !== high) e.style.maxHeight = high;
+  }
+  const tipsOpen = (on) => { TIPS.on = on; skyTips(); if (on) tipsFit(); K.key = ''; if (!on && K.on) $('sky-tip').focus({ preventScroll: true }); };
+  $('sky-tip').onclick = () => tipsOpen(!TIPS.on); $('tips-end').onclick = () => tipsOpen(false);
 
   // ---------- 共有のリンク ----------
   let toastTimer = 0;
@@ -4607,7 +4808,7 @@ if (typeof module !== 'undefined') module.exports = Skin;
   space(); setInterval(space, 300000); addEventListener('visibilitychange', space);
   openView(); addEventListener('hashchange', openView);
   requestAnimationFrame(frame);
-  window.KIYO = { wxd, wxGo, wxPull, wxNow, K, sky, skyTo, skyTonight, skyFace, skyNow, skyHit, drawSky, U, uni, uniGo, uniZoom, uniSpots, spots, moonMap, sunPics, room: () => room, clouds: () => clouds, F, free, freeTo, freeView, freeAim, projectSat, lens, lit: () => lit, pull, S, drawBase, unproject, project: (lon, lat) => project(C.vec(lon, lat), geo()), limitFlat, select, timeTo, fetchEvents, setPic, got, POINTS, tides, tideNow, CAM, askCam, airNow, D, ice, past, vegOn, deepMore, SAYS, deep, deepTo, deepPlay, drawDeep, viewLink, openView, tminus, geo, sun: () => sun, tilesSeen, shot: picShot, tiles, skin: () => skin, setSkin: (v) => { const o = skin; skin = v; dirty = true; return o; }, marks: () => marks }; // 試験用
+  window.KIYO = { TIPS, tipGo, tipPoints, wxd, wxGo, wxPull, wxNow, K, sky, skyTo, skyTonight, skyFace, skyNow, skyHit, drawSky, U, uni, uniGo, uniZoom, uniSpots, spots, moonMap, sunPics, room: () => room, clouds: () => clouds, F, free, freeTo, freeView, freeAim, projectSat, lens, lit: () => lit, pull, S, drawBase, unproject, project: (lon, lat) => project(C.vec(lon, lat), geo()), limitFlat, select, timeTo, fetchEvents, setPic, got, POINTS, tides, tideNow, CAM, askCam, airNow, D, ice, past, vegOn, deepMore, SAYS, deep, deepTo, deepPlay, drawDeep, viewLink, openView, tminus, geo, sun: () => sun, tilesSeen, shot: picShot, tiles, skin: () => skin, setSkin: (v) => { const o = skin; skin = v; dirty = true; return o; }, marks: () => marks }; // 試験用
 })();
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* 無くても動く */ });</script>
